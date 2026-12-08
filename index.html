@@ -60,10 +60,38 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidde
 .mail{width:440px;height:min(540px,calc(100% - 32px))}
 .mail.pop{animation:pop .28s ease-out;transform-origin:0 0}
 
-/* calc */
-.chead{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:6px 14px;margin-bottom:12px}
-.lbl{display:block;font-size:12px;color:var(--muted)}
-.chead b{font-size:14px}
+/* calc: a compact desktop form, dark with teal panels */
+#app{width:460px;--a:#2bb3a3;--rule:#2c3a39;--muted:#8aa3a0;--warn:#ff8a6e;background:#121b1b;color:#e6efee;font-family:"Segoe UI",system-ui,sans-serif}
+#app .tbar{background:#0b1212;color:#e6efee;font-family:var(--f)}
+#app:not(.front) .tbar{background:#2a3534}
+.calc{display:grid;gap:10px;padding:12px}
+.pn{border:1px solid var(--a);padding:10px 12px}
+.pn>b{font-size:14px}
+.cks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px;font-size:14px}
+.ck{display:inline-flex;align-items:center;gap:7px}
+.ck i{width:15px;height:15px;border:1px solid var(--muted);display:grid;place-items:center;font:700 11px/1 sans-serif;color:#0b1212;transition:background .3s}
+.ck.on i{background:var(--a);border-color:var(--a)}
+.ck.on i::after{content:"✓"}
+.line{display:flex;align-items:center;gap:10px}
+.k{font-size:13px;color:var(--muted);white-space:nowrap}
+.in{display:block;flex:1;min-height:30px;padding:4px 8px;background:#0b1212;border:1px solid var(--rule);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.in.big{font-size:17px;font-weight:700}
+.in.sq{flex:none;width:60px;text-align:center;font-size:18px;font-weight:700}
+.fields,.grid2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
+.drawno{display:grid;gap:6px;justify-items:center;align-content:center}
+.drawno .in:not(.sq){width:100%;text-align:center}
+.items summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.items[open] summary{margin-bottom:8px}
+.chip{border:1px solid var(--a);padding:4px 12px;font-size:14px;white-space:nowrap}
+.muted{font-size:12px;color:var(--muted);flex:1;text-align:center;line-height:1.3}
+.ta{min-height:58px;padding:6px 8px;background:#0b1212;border:1px solid var(--rule);font-size:13px;white-space:pre-wrap}
+.sbar{flex:none;padding:5px 12px;border-top:1px solid var(--rule);font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .btn{font:600 14px "Segoe UI",system-ui,sans-serif;min-height:32px;padding:4px 14px;background:transparent;color:#e6efee;border:1px solid var(--a);box-shadow:none}
+#app .btn:hover:not(:disabled){background:rgba(43,179,163,.18)}
+#app .btn.pri{background:var(--a);color:#0b1212;font-weight:700}
+#app .btn:active{transform:translate(1px,1px)}
+#app tfoot th,#app tfoot td{border-top-color:var(--a)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:4px 7px;border-bottom:1px solid var(--rule);white-space:nowrap}
@@ -77,20 +105,11 @@ tr.cut td:last-child{color:var(--warn);font-weight:800}
 .hot{background:var(--hit)!important;color:#111!important}
 .trace-cell{outline:2px dashed var(--hit);outline-offset:-2px}
 [data-f]{transition:background .35s,color .35s}
-.res{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:6px 14px;margin:0;font-size:14px}
-.sum dd{margin:0;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.net{border:2px solid var(--ink);padding:8px 12px}
-.net strong{display:block;font-size:36px;line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
-.flags{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--warn);font-weight:700}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .btn{font:700 15px var(--f);min-height:42px;padding:8px 16px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
 .btn.pri{background:var(--hit);color:#111}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
-.log{margin:10px 0 0;padding:0;list-style:none;font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted)}
-.log li{overflow-wrap:anywhere}
 .manual #pull,.manual #genNote{display:none}
 
 /* mail */
@@ -147,7 +166,7 @@ tr.cut td:last-child{color:var(--warn);font-weight:800}
   .node[data-s=borrower]{grid-area:b}.node[data-s=inspection]{grid-area:i}.node[data-s=loan]{grid-area:l}.node[data-s=payment]{grid-area:p}
   .tray .sys{display:none}
 }
-@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.wbody{padding:12px}th,td{padding:4px}.task{max-width:120px}}
+@media(max-width:600px){.wbody{padding:12px}th,td{padding:4px}.task{max-width:120px}}
 @media(prefers-reduced-motion:reduce){.mail.pop,.tok{animation:none}[data-f]{transition:none}}
 </style>
 </head>
@@ -160,17 +179,33 @@ tr.cut td:last-child{color:var(--warn);font-weight:800}
   <button class="node" data-s="payment"></button>
 
   <section class="win" id="app" aria-label="Draw Desk">
-    <div class="tbar"><b>Draw Desk · CL-24-0187</b><small>4 systems connected</small></div>
-    <div class="wbody">
-      <div id="calcBody"></div>
-      <div class="acts">
-        <button class="btn" id="pull">Pull data</button>
-        <button class="btn pri" id="genEmail">Generate email</button>
-        <button class="btn" id="genNote">Generate note</button>
-        <button class="btn" id="skip" hidden>Skip animation</button>
+    <div class="tbar"><b>Draw Desk</b><small>4 systems connected</small></div>
+    <div class="wbody calc" id="calcBody">
+      <div class="pn"><b>Loan is current:</b>
+        <div class="cks"><span class="ck" data-f="payCur"><i></i>Payments</span><span class="ck" data-f="ins"><i></i>Insurance</span><span class="ck" data-f="mat"><i></i>Not matured</span></div>
       </div>
-      <ol class="log" id="log" aria-live="polite"></ol>
+      <div class="pn line"><span class="k">Loan ID</span><output class="in" data-f="loanNo"></output><button class="btn" id="pull">Pull</button></div>
+      <div class="fields">
+        <span class="k">Borrower name</span><output class="in" data-f="entity"></output>
+        <span class="k">Property address</span><output class="in" data-f="address"></output>
+        <span class="k">Total approved</span><output class="in big" data-f="appr"></output>
+      </div>
+      <div class="cols">
+        <div class="pn grid2">
+          <span class="k">Draw fee</span><output class="in" data-f="fee"></output>
+          <span class="k">Net wire</span><output class="in" data-f="net"></output>
+          <span class="k">Holdback left</span><output class="in" data-f="remain"></output>
+          <span class="k">Wire acct</span><output class="in" data-f="last4"></output>
+        </div>
+        <div class="pn drawno"><span class="k">Draw #</span><output class="in sq" data-f="drawNo"></output><span class="k">Inspected</span><output class="in" data-f="inspDate"></output></div>
+      </div>
+      <details class="pn items"><summary>Line items</summary><div class="scroll"><table id="items"></table></div></details>
+      <div class="pn line"><span class="chip" id="status">—</span><span class="muted">Sending as: Draws team</span><button class="btn pri" id="genEmail">Generate email</button></div>
+      <span class="k">Reasons / notes</span>
+      <div class="ta" id="reasons" data-src="inspection"></div>
+      <div class="line"><button class="btn" id="genNote">Generate note</button><button class="btn" id="skip" hidden>Skip animation</button></div>
     </div>
+    <div class="sbar" id="log" aria-live="polite"></div>
   </section>
 
   <section class="win note" id="readme" aria-label="About this demo">
@@ -218,13 +253,13 @@ const fmtDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ponytail: mock API payloads; swap for fetch() calls when a real backend exists
-const loan={loan_number:'CL-24-0187',property:'412 Alder St, Denton, TX 76201',borrower_entity:'Harbor Lane Homes LLC',draw_fee:150,
+const loan={loan_number:'CL-24-0187',property:'412 Alder St, Denton, TX 76201',borrower_entity:'Harbor Lane Homes LLC',draw_fee:150,maturity:'2027-09-01',insurance_expires:'2027-06-30',
   budget:[['Foundation',28000],['Framing',46000],['Roofing',18000],['Plumbing rough',15000],['Electrical rough',14000],['Drywall',22000],['Finish carpentry',31000],['Exterior',24000]].map(([item,amount])=>({item,amount}))};
 const borrower={draw_request_id:'DR-0187-04',draw_number:4,submitted:'2026-12-02',contact:{name:'Dana Ruiz',email:'dana@harborlane.example'},
   lines:[{item:'Framing',requested:23000},{item:'Roofing',requested:12000},{item:'Plumbing rough',requested:9500},{item:'Electrical rough',requested:4000}]};
 const insp={inspection_id:'INS-7730',inspector:'R. Okafor',completed:'2026-12-04',
   lines:[['Foundation',100],['Framing',100],['Roofing',60],['Plumbing rough',70],['Electrical rough',25],['Drywall',0],['Finish carpentry',0],['Exterior',0]].map(([item,pct])=>({item,pct}))};
-const pay={account_last4:'4417',draws:[{n:1,date:'2026-09-15',amount:18000,lines:{Foundation:18000}},{n:2,date:'2026-10-14',amount:21000,lines:{Foundation:10000,Framing:11000}},{n:3,date:'2026-11-12',amount:12000,lines:{Framing:12000}}]};
+const pay={account_last4:'4417',interest_status:'current',draws:[{n:1,date:'2026-09-15',amount:18000,lines:{Foundation:18000}},{n:2,date:'2026-10-14',amount:21000,lines:{Foundation:10000,Framing:11000}},{n:3,date:'2026-11-12',amount:12000,lines:{Framing:12000}}]};
 const SRC={
   borrower:{name:'Borrower portal',ico:'BP',ep:'GET /borrower-portal/draw-requests/DR-0187-04',ms:142,data:borrower,head:`Draw request #${borrower.draw_number}`,sub:`Submitted ${fmtDate(borrower.submitted)}`},
   inspection:{name:'Inspection portal',ico:'IP',ep:'GET /inspections/INS-7730',ms:118,data:insp,head:`Inspection ${insp.inspection_id}`,sub:`${fmtDate(insp.completed)} · ${insp.inspector}`},
@@ -241,7 +276,8 @@ const T=['budget','prior','req','appr'].reduce((o,k)=>(o[k]=rows.reduce((s,r)=>s
 
 const F={},D3=['borrower','inspection','payment'];
 const def=(f,src,v,k='s')=>F[f]={src,v,k};
-def('loanNo',['loan'],loan.loan_number);def('property',['loan'],loan.property.split(',')[0]);def('entity',['loan'],loan.borrower_entity);
+def('loanNo',['loan'],loan.loan_number);def('address',['loan'],loan.property);
+def('payCur',['payment'],pay.interest_status==='current');def('ins',['loan'],loan.insurance_expires>borrower.submitted);def('mat',['loan'],loan.maturity>borrower.submitted);def('property',['loan'],loan.property.split(',')[0]);def('entity',['loan'],loan.borrower_entity);
 def('contact',['borrower'],borrower.contact.name);def('first',['borrower'],borrower.contact.name.split(' ')[0]);def('email',['borrower'],borrower.contact.email);def('drawNo',['borrower'],'#'+borrower.draw_number);
 def('inspDate',['inspection'],fmtDate(insp.completed));
 rows.forEach((r,i)=>{def('budget-'+i,['loan'],r.budget,'$');def('prior-'+i,['payment'],r.prior,'$');def('req-'+i,['borrower'],r.req,'$');def('pct-'+i,['inspection'],r.pct,'%');def('appr-'+i,D3,r.appr,'$')});
@@ -252,37 +288,17 @@ const txt=(f,mail)=>{const{v,k}=F[f];return k==='$'?usd(v,mail):k==='%'?v+'%':St
 
 let filled=new Set(Object.keys(SRC)),busy=false,fast=false;
 const has=f=>F[f].src.every(s=>filled.has(s));
-const cell=(f,tag='td')=>{const ok=has(f),z=ok&&F[f].k==='$'&&F[f].v===0;return`<${tag} data-f="${f}" data-src="${F[f].src.join(' ')}"${ok?(z?' class="z"':''):' class="blank"'}>${ok?txt(f):'—'}</${tag}>`};
 const cut=rows.map((r,i)=>({...r,i})).filter(r=>r.appr<r.req);
 const desk=$('#desk'),app=$('#app'),calc=$('#calcBody'),mailWin=$('#mailWin'),readme=$('#readme');
 const nodeEl=Object.fromEntries(Object.keys(SRC).map(s=>[s,$(`.node[data-s="${s}"]`)]));
 
 function renderCalc(){
-  calc.innerHTML=`
-  <div class="chead">
-    <div><span class="lbl">Loan</span>${cell('loanNo','b')}</div>
-    <div><span class="lbl">Property</span>${cell('property','b')}</div>
-    <div><span class="lbl">Contact</span>${cell('contact','b')}</div>
-    <div><span class="lbl">Draw</span>${cell('drawNo','b')}</div>
-    <div><span class="lbl">Inspected</span>${cell('inspDate','b')}</div>
-  </div>
-  <div class="scroll"><table>
-    <thead><tr><th>Line item</th><th>Budget</th><th>Prior</th><th>Request</th><th>Insp.</th><th>Approved</th></tr></thead>
-    <tbody>${rows.map((r,i)=>`<tr${r.appr<r.req&&has('appr-'+i)?' class="cut"':''}><th>${r.item}</th>${cell('budget-'+i)}${cell('prior-'+i)}${cell('req-'+i)}${cell('pct-'+i)}${cell('appr-'+i)}</tr>`).join('')}</tbody>
-    <tfoot><tr><th>Total</th>${cell('budgetT')}${cell('prior')}${cell('req')}<td></td>${cell('appr')}</tr></tfoot>
-  </table></div>
-  <div class="res">
-    <dl class="sum">
-      <div><dt class="lbl">Requested</dt><dd>${cell('req','span')}</dd></div>
-      <div><dt class="lbl">Approved</dt><dd>${cell('appr','span')}</dd></div>
-      <div><dt class="lbl">Draw fee</dt><dd>${cell('fee','span')}</dd></div>
-      <div><dt class="lbl">Remaining holdback</dt><dd>${cell('remain','span')}</dd></div>
-      <div><dt class="lbl">Wire to acct ending</dt><dd>${cell('last4','span')}</dd></div>
-    </dl>
-    <div class="net"><span class="lbl">Net wire</span><strong>${cell('net','span')}</strong></div>
-  </div>
-  ${has('appr')&&cut.length?`<ul class="flags">${cut.map(r=>`<li>${r.item}: inspected ${r.pct}%, request cut by ${usd(r.req-r.appr)}</li>`).join('')}</ul>`:''}`;
-  // ponytail: hot cells are re-rendered away; fine because highlights are short-lived
+  for(const el of calc.querySelectorAll('[data-f]')){
+    const{src,v,k}=F[el.dataset.f],ok=src.every(s=>filled.has(s));el.dataset.src=src.join(' ');el.classList.toggle('blank',!ok);
+    if(el.classList.contains('ck'))el.classList.toggle('on',ok&&v);else{el.textContent=ok?txt(el.dataset.f):'';el.classList.toggle('z',ok&&k==='$'&&v===0)}}
+  rows.forEach((r,i)=>$('#items').rows[i+1].classList.toggle('cut',r.appr<r.req&&has('appr-'+i)));
+  $('#status').textContent=has('appr')?(cut.length?`Approved · ${cut.length} lines cut`:'Approved'):'—';
+  $('#reasons').textContent=has('appr')?cut.map(r=>`${r.item}: inspected ${r.pct}%, request cut by ${usd(r.req-r.appr)}`).join('\n'):'';
 }
 function renderNodes(){for(const[k,n]of Object.entries(nodeEl)){const s=SRC[k];n.innerHTML=`<span class="tag"><span class="ico">${s.ico}</span>${s.name}</span><b>${s.head}</b><span>${s.sub}</span><code>${s.ep}</code><span class="st">200 OK · ${s.ms} ms</span>`;n.setAttribute('aria-label',s.name+', show raw response')}}
 
@@ -364,7 +380,11 @@ function travel(id,ms){return new Promise(res=>{
     k<1?requestAnimationFrame(step):done()};
   requestAnimationFrame(step)})}
 const hot=el=>{if(!el)return;el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),fast?0:900)};
-function log(line){const li=document.createElement('li');li.textContent=line;const ol=$('#log');ol.prepend(li);while(ol.children.length>2)ol.lastChild.remove()}
+const log=line=>{$('#log').textContent=line};
+// line items table is built once; renderCalc fills it
+$('#items').innerHTML=`<thead><tr><th>Line item</th><th>Budget</th><th>Prior</th><th>Request</th><th>Insp.</th><th>Approved</th></tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr><th>${r.item}</th>${['budget','prior','req','pct','appr'].map(c=>`<td data-f="${c}-${i}"></td>`).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><th>Total</th><td data-f="budgetT"></td><td data-f="prior"></td><td data-f="req"></td><td></td><td data-f="appr"></td></tr></tfoot>`;
 
 // writing: plain text types out, tokens fly source → calc → email
 let used;
