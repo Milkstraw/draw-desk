@@ -40,6 +40,14 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidde
 .seg button+button{border-left:2px solid var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
 .seg button:disabled{cursor:default}
+.go{font:800 18px var(--f);min-height:54px;padding:10px 22px;border:2px solid var(--ink);background:var(--hit);color:#111;box-shadow:5px 5px 0 var(--sh);cursor:pointer}
+.go:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--sh)}
+.go:active:not(:disabled){transform:translate(3px,3px);box-shadow:2px 2px 0 var(--sh)}
+.go:disabled{opacity:.5;cursor:default}
+.go.nudge{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{box-shadow:5px 5px 0 var(--sh),0 0 0 8px rgba(255,90,54,.25)}}
+.err{background:#ffd3d3;color:#c00000;font-weight:bold;box-shadow:inset 0 -2px #e00000}
+.errtxt{color:#c00000}
 .cmp{display:grid;grid-template-columns:auto 160px auto;gap:6px 10px;align-items:center;font-size:14px;width:340px}
 .cmp .bar2{height:14px;border:2px solid var(--ink);background:var(--surface)}
 .cmp .bar2 i{display:block;height:100%;background:var(--ink)}
@@ -201,7 +209,7 @@ tr.cut td:last-child{color:#a00;font-weight:bold}
   .cmp{width:auto}
 }
 @media(max-width:640px){.col{grid-template-columns:minmax(0,1fr)}.node code{display:none}.task{width:auto}}
-@media(prefers-reduced-motion:reduce){.mail.pop,.tok{animation:none}[data-f]{transition:none}}
+@media(prefers-reduced-motion:reduce){.mail.pop,.tok,.go.nudge{animation:none}[data-f]{transition:none}}
 </style>
 </head>
 <body>
@@ -214,6 +222,7 @@ tr.cut td:last-child{color:#a00;font-weight:bold}
       <small>Drag windows by their title bars · click a system for its raw response · hover any figure to trace it · sample data only</small>
     </div>
     <div class="side">
+      <button class="go nudge" id="go">▶ Start: process draw #4</button>
       <div class="seg" role="group" aria-label="Process"><button id="mManual" aria-pressed="false">Manual</button><button id="mDesk" aria-pressed="true">Draw Desk</button></div>
       <div class="cmp" id="cmp"></div>
     </div>
@@ -368,7 +377,7 @@ def('fee',['loan'],loan.draw_fee,'$');def('net',[...D3,'loan'],T.appr-loan.draw_
 const usd=(v,c)=>'$'+v.toLocaleString('en-US',c?{minimumFractionDigits:2,maximumFractionDigits:2}:{});
 const txt=(f,mail)=>{const{v,k}=F[f];return k==='$'?usd(v,mail):k==='%'?v+'%':String(v)};
 
-let filled=new Set(Object.keys(SRC)),busy=false,fast=false;
+let filled=new Set(),busy=false,fast=false;
 const has=f=>F[f].src.every(s=>filled.has(s));
 const cut=rows.map((r,i)=>({...r,i})).filter(r=>r.appr<r.req);
 const voidEl=$('#void'),screen=$('.screen'),desk=$('#desk'),app=$('#app'),calc=$('#calcBody'),mailWin=$('#mailWin'),readme=$('#readme');
@@ -494,7 +503,7 @@ const noteBody=()=>{const t=new Date();return[`${t.getMonth()+1}/${t.getDate()} 
   ...(cut.length?[' (',...cut.flatMap((r,j)=>[(j?'; ':'')+r.item+' insp ',tk('pct-'+r.i),' → ',tk('appr-'+r.i)]),')']:[]),
   '. Fee ',tk('fee'),', net wire ',tk('net'),' to acct ending ',tk('last4'),'. Holdback remaining ',tk('remain'),'. Approval email drafted to ',tk('contact'),'.']};
 
-const actBtns=['#pull','#genEmail','#genNote','#mManual','#mDesk'].map($);
+const actBtns=['#pull','#genEmail','#genNote','#mManual','#mDesk','#go'].map($);
 async function run(fn){
   if(busy)return;busy=true;fast=false;actBtns.forEach(b=>b.disabled=true);$('#skip').hidden=false;
   try{await fn()}finally{busy=false;actBtns.forEach(b=>b.disabled=false);$('#skip').hidden=true}
@@ -526,48 +535,81 @@ function openWin(title,toLbl,subj){
   openW(mailWin);
 }
 
-// the "before": same draw done by hand. ponytail: minutes are estimates; replace with your own timed runs
+// the "before": the same draw done by hand, every character typed. ponytail: minutes are estimates; replace with your own timed runs
+// one realistic slip: inspected % applied to the request instead of the budget line, and it cascades into the totals
+const eI=rows.findIndex(r=>r.item==='Electrical rough'),bad=Math.round(rows[eI].pct/100*rows[eI].req),badT=T.appr-rows[eI].appr+bad;
+const ERR={entity:'Harbor Lane Homse LLC',first:'Dnaa',['appr-'+eI]:bad,appr:badT,net:badT-loan.draw_fee,remain:T.budget-T.prior-badT};
+const mtxt=(f,mail)=>f in ERR?(typeof ERR[f]==='number'?usd(ERR[f],mail):ERR[f]):txt(f,mail);
+const fs=c=>rows.map((_,i)=>c+'-'+i);
 const STEPS=[
-  {t:'Open the borrower portal, find draw request DR-0187-04',m:1.5,s:'borrower',tab:'Borrower portal'},
-  {t:'Copy 4 requested amounts into the draw spreadsheet',m:2,f:'[data-f^="req-"]',tab:'Spreadsheet'},
-  {t:'Open the inspection portal, copy 8 completion percentages',m:2,s:'inspection',f:'[data-f^="pct-"]',tab:'Inspection portal'},
-  {t:'Look up the budget, fee, insurance and wire account',m:1.5,s:['loan','insurance','bank'],f:'[data-f^="budget-"],[data-f="fee"],[data-f="last4"],[data-f="ins"]',tab:['Loan system','Insurance','Bank']},
-  {t:'Add up prior draws from the payment records',m:2,s:'payment',f:'[data-f^="prior-"]',tab:'Payment records'},
-  {t:'Work the approvals by hand and catch the two short lines',m:2,f:'[data-f^="appr"],[data-f="net"],[data-f="remain"]'},
-  {t:'Retype 21 figures into the email template',m:3,tab:'Email'},
+  {t:'Open the borrower portal, find draw request DR-0187-04',m:1.5,s:'borrower',tab:'Borrower portal',f:['drawNo']},
+  {t:'Copy the requested amounts into the draw sheet',m:2,tab:'Spreadsheet',f:[...fs('req'),'req']},
+  {t:'Open the inspection portal, copy 8 completion percentages',m:2,s:'inspection',tab:'Inspection portal',f:['inspDate',...fs('pct')]},
+  {t:'Look up the loan, budget, fee, insurance and wire account',m:1.5,s:['loan','insurance','bank'],tab:['Loan system','Insurance','Bank'],f:['loanNo','entity','address',...fs('budget'),'budgetT','fee','last4','ins','mat']},
+  {t:'Add up prior draws from the payment records',m:2,s:'payment',tab:'Payment records',f:[...fs('prior'),'prior','payCur']},
+  {t:'Work the approvals by hand',m:2,f:[...fs('appr'),'appr','net','remain','#status','#reasons']},
+  {t:'Retype every figure into the email',m:3,tab:'Email',mail:true},
   {t:'Retype them again into the loan note',m:1,tab:'Loan notes'}];
 let manualSec=0,deskSec=0,mode='desk';
 const clock=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+const slow=()=>!(fast||reduce);
+const reveal=el=>{const r=el.getBoundingClientRect(),c=calc.getBoundingClientRect();if(r.bottom>c.bottom)calc.scrollTop+=r.bottom-c.bottom+6;else if(r.top<c.top)calc.scrollTop-=c.top-r.top+6};
+async function typeSegs(el,segs,per,tick,after){
+  for(const{s,err}of segs){let t=el;if(err){t=document.createElement('span');t.className='err';el.append(t)}
+    for(let i=0;i<s.length;i+=per){t.append(s.slice(i,i+per));tick(Math.min(per,s.length-i));after&&after();if(slow())await frame()}}
+}
+const nChars=segs=>segs.reduce((a,x)=>a+x.s.length,0);
+const manualReasons=()=>cut.flatMap((r,j)=>[...(j?[{s:'\n'}]:[]),{s:`${r.item}: inspected ${r.pct}%, request cut by ${usd(r.req-(r.i===eI?bad:r.appr))}`,err:r.i===eI}]);
+const fieldJobs=list=>list.flatMap(f=>{
+  if(f[0]==='#'){const el=$(f),segs=f==='#status'?[{s:`Approved · ${cut.length} lines cut`}]:manualReasons();
+    return[{n:nChars(segs),run:async t=>{el.textContent='';reveal(el);await typeSegs(el,segs,1,t,()=>reveal(el))}}]}
+  return[...calc.querySelectorAll(`[data-f="${f}"]`)].map(el=>el.classList.contains('ck')
+    ?{n:1,run:async t=>{reveal(el);if(slow())await wait(220);el.classList.remove('blank');el.classList.add('on');t(1)}}
+    :{n:mtxt(f).length,run:async t=>{el.textContent='';el.classList.remove('blank');reveal(el);await typeSegs(el,[{s:mtxt(f),err:f in ERR}],1,t);if(slow())await wait(40)}});
+});
+async function mailJobs(){
+  openWin('New Message','To',true);$('#copy').hidden=true;if(slow())await wait(300);
+  const seg=a=>a.map(x=>typeof x==='string'?{s:x}:{s:mtxt(x.f,true),err:x.f in ERR});
+  return[[$('#to'),seg([tk('email')]),1],[$('#subj'),seg(['Draw ',tk('drawNo'),' approved: ',tk('property'),' (',tk('loanNo'),')']),1],[$('#body'),seg(emailBody()),2]]
+    .map(([el,segs,per])=>({n:nChars(segs),run:t=>typeSegs(el,segs,per,t,()=>{$('#body').scrollTop=1e6})}));
+}
 async function runManual(){
-  openWin('Manual Process','Draw',false);$('#to').textContent=`${loan.loan_number} · draw #${borrower.draw_number}`;$('#copy').hidden=true;
-  $('#body').innerHTML=`<ol class="steps">${STEPS.map(s=>`<li>${s.t}<span>${s.m} min</span></li>`).join('')}</ol>`;
-  const lis=$('#body').querySelectorAll('li'),tabs=new Set();let sim=0;
-  for(const [i,s] of STEPS.entries()){
-    lis[i].classList.add('now');const ns=[].concat(s.s||[]).map(k=>nodeEl[k]);ns.forEach(n=>n.classList.add('lit'));
-    if(s.f)calc.querySelectorAll(s.f).forEach(hot);[].concat(s.tab||[]).forEach(t=>tabs.add(t));
-    const from=sim,to=sim+s.m*60,ms=fast||reduce?0:1300,t0=performance.now();
-    while(true){const k=ms?Math.min(1,(performance.now()-t0)/ms):1;sim=fast?to:from+(to-from)*k;
-      $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> elapsed · ${tabs.size} windows open`;if(k>=1||fast)break;await frame()}
-    sim=to;ns.forEach(n=>n.classList.remove('lit'));lis[i].classList.replace('now','done');
+  clearCalc();$('.items').open=true;calc.scrollTop=0;
+  const tabs=new Set();let sim=0,label='';
+  const show=()=>{log(`${clock(sim)} · ${label}`);if(!mailWin.hidden)$('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> elapsed · ${tabs.size} windows open`};
+  for(const st of STEPS){
+    label=st.t;const ns=[].concat(st.s||[]).map(k=>nodeEl[k]);ns.forEach(n=>n.classList.add('lit'));[].concat(st.tab||[]).forEach(t=>tabs.add(t));show();
+    if(slow())await wait(350);
+    const jobs=st.mail?await mailJobs():fieldJobs(st.f||[]),N=jobs.reduce((a,j)=>a+j.n,0)||1,from=sim,to=sim+st.m*60;let done=0;
+    const tick=k=>{done+=k;sim=from+(to-from)*Math.min(1,done/N);show()};
+    if(!jobs.length&&slow()){const t0=performance.now();while(performance.now()-t0<700&&!fast){sim=from+(to-from)*(performance.now()-t0)/700;show();await frame()}}
+    for(const j of jobs)await j.run(tick);
+    sim=to;show();ns.forEach(n=>n.classList.remove('lit'));
   }
-  $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> by hand · ${tabs.size} windows · every figure retyped twice`;
-  manualSec=sim;renderCmp();log(`Manual process: about ${Math.round(sim/60)} min across ${tabs.size} windows`);
+  const nE=mailWin.querySelectorAll('.err').length;
+  $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> by hand · ${tabs.size} windows · <b class="errtxt">${nE} mistakes in red</b>`;
+  manualSec=sim;renderCmp();log(`Manual: ${clock(sim)} across ${tabs.size} windows. Red marks the mistakes a reviewer has to catch.`);
 }
 function renderCmp(){
   const max=Math.max(manualSec,deskSec,1),w=s=>s?Math.max(1.5,s/max*100):0;
   const row=(name,s,cls)=>`<span>${name}</span><div class="bar2 ${cls}"><i style="width:${w(s)}%"></i></div><b>${s?(cls?s.toFixed(1)+' s':clock(s)):'—'}</b>`;
   $('#cmp').innerHTML=row('Manual',manualSec,'')+row('Draw Desk',deskSec,'d')+
-    `<p>${manualSec&&deskSec?`<strong>${Math.round(manualSec/deskSec)}× faster</strong>, every figure traced to its source. Manual times are estimates.`:`Run ${manualSec?'Generate email in Draw Desk':'the manual process'} to compare.`}</p>`;
+    `<p>${manualSec&&deskSec?`<strong>${Math.round(manualSec/deskSec)}× faster</strong>, every figure traced to its source. Manual times are estimates.`:`Run ${manualSec?'Draw Desk':'Manual'} too to compare.`}</p>`;
 }
+// both modes start from an empty calc
+function clearCalc(){filled=new Set();renderCalc();if(!mailWin.hidden)closeW(mailWin);calc.scrollTop=0}
 function setMode(m){
   if(busy)return;mode=m;$('#mManual').setAttribute('aria-pressed',m==='manual');$('#mDesk').setAttribute('aria-pressed',m==='desk');
   document.body.classList.toggle('manual',m==='manual');$('#genEmail').textContent=m==='manual'?'Play manual':'Generate email';
-  if(!mailWin.hidden)closeW(mailWin);
+  $('#go').textContent=m==='manual'?'▶ Start: do the draw by hand':'▶ Start: process draw #4';
+  clearCalc();$('.items').open=false;log(m==='manual'?'Ready. Press Start to watch the same draw typed by hand.':'Ready. Press Start to process draw #4.');
 }
 $('#mManual').onclick=()=>setMode('manual');$('#mDesk').onclick=()=>setMode('desk');
+const start=()=>run(()=>mode==='manual'?runManual():(clearCalc(),generate('email')));
+$('#go').onclick=()=>{$('#go').classList.remove('nudge');start()};
 
 $('#pull').onclick=()=>run(pull);
-$('#genEmail').onclick=()=>run(()=>mode==='manual'?runManual():generate('email'));
+$('#genEmail').onclick=start;
 $('#genNote').onclick=()=>run(()=>generate('note'));
 $('#skip').onclick=()=>{fast=true};
 $('#close').onclick=()=>{if(busy)fast=true;closeW(mailWin)};
@@ -624,7 +666,7 @@ function wallpaper(){
 desk.style.backgroundImage=`url(${wallpaper()})`;
 
 renderNodes();renderCalc();renderCmp();place();front(app);drawWires();
-log(`Draw request ${borrower.draw_request_id} loaded from 6 systems`);
+log('Ready. Press Start to process draw #4.');
 }
 </script>
 </body>
