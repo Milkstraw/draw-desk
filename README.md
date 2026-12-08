@@ -2,6 +2,8 @@
 
 One window for a construction-loan draw. Four systems (borrower portal, inspection portal, loan data, payment data) feed a draw calculator, and every figure in the generated email or loan note visibly travels from the system it came from.
 
+It runs as a faux desktop: the systems sit on the left, wired into the Draw Desk program with dotted right-angle wires. Drag any window by its title bar and the wires re-route. Generated emails and notes pop up in their own window, and the dots swell and light up as each figure moves along a wire. Below 1100px wide the windows stack instead.
+
 - **Generate email / Generate note** — writes the message one sourced figure at a time.
 - **Pull data** — refills the calc from each system in turn.
 - **Hover any figure** to trace it back to its source; **click a system** to see its raw response.
