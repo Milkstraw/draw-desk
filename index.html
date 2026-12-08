@@ -10,7 +10,7 @@
 <style>
 /* VOICE work tool, shown off: a draw processor's desk, confident and exact
    IDEA a late-90s office PC floating in the void of the internet; six systems out in the void are cabled into it
-   PICTURE a bezelled screen with a pixel-hills desktop, grey beveled windows and a taskbar; dotted cables carry glowing data to the screen
+   PICTURE a card-framed screen glowing into the dark with a pixel-hills desktop, grey beveled windows and a taskbar; dotted cables carry glowing data to the screen
    COLOUR outside: Draw Desk's own dark style (charcoal, white cards, yellow hard shadows, orange data); inside the screen: button-face grey, navy title bars
    TYPE Archivo outside, Tahoma for everything on the screen
    LAYOUT wide: three systems either side of the screen; narrow: systems above and below, windows stacked */
@@ -71,9 +71,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidde
 .node.lit .ico,.node.trace .ico{background:#111;color:var(--hit)}
 
 /* the screen */
-.screen{position:relative;padding:12px;border-radius:14px;background:linear-gradient(#d9d6cc,#bdb9ad);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px #f3f1ea,inset 0 -2px #9d998d}
-.screen::after{content:"";position:absolute;right:22px;bottom:3px;width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
-.desk{position:relative;height:100%;overflow:hidden;font:13px/1.4 var(--win);color:#000;background:#5b8de8 center/cover no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 0 2px #5f5c54}
+/* the monitor is the biggest card on the page; the wallpaper's light spills into the dark around it */
+.screen{position:relative;padding:12px 12px 22px;background:var(--surface);border:2px solid var(--ink);box-shadow:7px 7px 0 var(--sh),0 0 100px 18px rgba(110,165,240,.3),0 0 180px 50px rgba(120,200,90,.1)}
+.screen::after{content:"";position:absolute;right:18px;bottom:7px;width:7px;height:7px;border-radius:50%;background:var(--hit);box-shadow:0 0 6px var(--hit)}
+.desk{position:relative;height:100%;overflow:hidden;font:13px/1.4 var(--win);color:#000;background:#5b8de8 center/cover no-repeat;image-rendering:pixelated;outline:2px solid var(--ink);box-shadow:0 0 28px rgba(160,205,255,.3)}
 .raised{box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--lo),inset 2px 2px var(--lt)}
 .sunk{box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
 
@@ -200,7 +201,7 @@ tr.cut td:last-child{color:#a00;font-weight:bold}
   body{overflow:auto}
   .void{height:auto;grid-template-columns:minmax(0,1fr);row-gap:44px;padding:18px 14px 30px}
   .col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  .screen{padding:8px}
+  .screen{padding:8px 8px 18px}
   .desk{height:auto;display:grid;gap:12px;padding:12px 12px 46px}
   .icons{display:none}
   .desk .win{position:relative;left:auto!important;top:auto!important;width:auto!important;max-height:none}
