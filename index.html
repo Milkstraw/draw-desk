@@ -9,238 +9,315 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool, shown off: a draw processor's desk, confident and exact
-   IDEA a faux desktop: four source systems sit like desktop icons, patched by dotted wires into the Draw Desk program
-   PICTURE draggable windows; wires re-route at right angles as you move them; data swells along the dots
-   COLOUR Pocket Reps yellow ground, white windows, black ink, signal orange for data in motion
-   TYPE Archivo 800 for figures and titles, Archivo for text
-   LAYOUT wide: systems column left, program centre, readme and mail popup right, taskbar bottom; narrow: stacked, no dragging */
-:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#161616);--grain:light-dark(rgba(17,17,17,.13),rgba(244,244,244,.07));--surface:light-dark(#fff,#222);--paper:light-dark(#fff7c2,#2a2820);--ink:light-dark(#111,#f4f4f4);--muted:light-dark(#4d4d4d,#b8b8b8);--rule:light-dark(rgba(17,17,17,.14),rgba(244,244,244,.16));--sh:light-dark(#111,#ffd84d);--wire:light-dark(rgba(17,17,17,.45),rgba(244,244,244,.35));--hit:#ff5a36;--warn:light-dark(#b02a0a,#ff8a6e);--ok:light-dark(#0f7a40,#3ddc84);--f:Archivo,"Arial Black",Arial,sans-serif;--tb:52px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   IDEA a late-90s office PC floating in the void of the internet; six systems out in the void are cabled into it
+   PICTURE a bezelled screen with a teal desktop, grey beveled windows and a taskbar; dotted cables carry glowing data in
+   COLOUR void: deep night navy; inside the screen: classic teal, button-face grey, navy title bars; data glows amber
+   TYPE Archivo for the void, Tahoma for everything on the screen
+   LAYOUT wide: three systems either side of the screen; narrow: systems above and below, windows stacked */
+:root{--void:#070b14;--vtx:#e8ecf4;--vmu:#8d97ad;--glow:#ffc83d;--wire:rgba(232,236,244,.32);
+  --face:#c6c6c6;--hi:#fff;--lt:#e3e3e3;--lo:#808080;--dk:#0a0a0a;--navy:#0a246a;--sel:#0a246a;
+  --win:Tahoma,Verdana,"Segoe UI",sans-serif;--f:Archivo,"Arial Black",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidden}
-.desk{position:relative;height:calc(100vh - var(--tb));height:calc(100dvh - var(--tb));overflow:hidden;background-image:radial-gradient(var(--grain) 1.3px,transparent 1.6px);background-size:22px 22px}
+body{background:var(--void);color:var(--vtx);font:15px/1.5 var(--f);overflow:hidden;
+  background-image:radial-gradient(ellipse at 50% 55%,rgba(40,80,160,.22),transparent 65%),radial-gradient(rgba(232,236,244,.07) 1px,transparent 1.3px);background-size:auto,26px 26px}
+:focus-visible{outline:2px dotted var(--glow);outline-offset:2px}
+
+.void{position:relative;height:100vh;height:100dvh;display:grid;grid-template-columns:190px minmax(0,1fr) 190px;grid-template-rows:auto minmax(0,1fr);column-gap:70px;row-gap:16px;padding:18px 24px 24px}
 .wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .wire circle{fill:var(--wire);transition:fill .25s}
-.wire circle.on,.wire.trace circle{fill:var(--hit)}
-.wire circle.hd{filter:drop-shadow(0 0 5px var(--hit))}
-.manual .wire circle{opacity:.45}
-:focus-visible{outline:3px solid var(--hit);outline-offset:3px}
+.wire circle.on,.wire.trace circle{fill:var(--glow)}
+.wire circle.hd{filter:drop-shadow(0 0 6px var(--glow))}
+.manual .wire circle{opacity:.4}
 
-/* systems, sitting on the desktop */
-.node{position:absolute;z-index:3;width:200px;display:grid;gap:1px;text-align:left;padding:10px 12px;font:inherit;color:inherit;background:var(--surface);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--sh);cursor:pointer;transition:background .2s}
-.node:hover{transform:translate(-1px,-1px)}
-.node .tag{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
-.ico{flex:none;width:26px;height:26px;display:grid;place-items:center;background:var(--ink);color:var(--surface);font-size:11px;font-weight:800}
+/* the void: title, mode toggle, comparison */
+.hd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;justify-content:space-between}
+.hd h1{font-size:34px;line-height:1;letter-spacing:-.02em;margin:0;font-weight:800}
+.hd p{margin:6px 0 0;max-width:64ch;color:var(--vtx)}
+.hd small{display:block;color:var(--vmu);font-size:13px}
+.side{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid rgba(232,236,244,.4);border-radius:999px;padding:3px}
+.seg button{font:700 14px var(--f);min-height:36px;padding:4px 16px;border:0;border-radius:999px;background:none;color:var(--vtx);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--vtx);color:var(--void)}
+.seg button:disabled{cursor:default}
+.cmp{display:grid;grid-template-columns:auto 160px auto;gap:4px 10px;align-items:center;font-size:13px;width:330px}
+.cmp .bar2{height:8px;border-radius:4px;background:rgba(232,236,244,.12);overflow:hidden}
+.cmp .bar2 i{display:block;height:100%;background:var(--vmu)}
+.cmp .bar2.d i{background:var(--glow)}
+.cmp b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp p{grid-column:1/-1;margin:0;font-size:12px;color:var(--vmu)}
+.cmp strong{color:var(--glow)}
+
+/* systems, out in the void */
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:16px}
+.node{position:relative;z-index:3;display:grid;gap:1px;text-align:left;padding:12px 14px;font:inherit;color:var(--vtx);background:rgba(20,28,46,.85);border:1px solid rgba(232,236,244,.2);border-radius:10px;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .15s}
+.node:hover{transform:translateY(-2px);border-color:rgba(232,236,244,.45)}
+.node .tag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--vmu);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.ico{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:rgba(232,236,244,.12);color:var(--vtx);font-size:10px;letter-spacing:0}
 .node b{font-size:15px}
-.node>span:not(.tag){font-size:14px}
-.node code{font:12px/1.3 ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
-.node .st{font-size:12px!important;color:var(--ok);font-weight:700}
-.node.lit,.node.trace{background:var(--hit);color:#111}
-.node.lit .tag,.node.lit code,.node.lit .st,.node.trace .tag,.node.trace code,.node.trace .st{color:#111}
+.node>span:not(.tag){font-size:13px;color:var(--vmu)}
+.node code{font:11px/1.35 ui-monospace,Consolas,monospace;color:var(--vmu);overflow-wrap:anywhere;margin-top:3px}
+.node .st{font-size:12px!important;font-weight:700;color:#4ade80!important}
+.node .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:6px;box-shadow:0 0 6px #4ade80}
+.node.lit,.node.trace{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 0 24px rgba(255,200,61,.35)}
+.node.lit .ico,.node.trace .ico{background:var(--glow);color:#111}
+
+/* the screen */
+.screen{position:relative;padding:12px;border-radius:14px;background:linear-gradient(#d9d6cc,#bdb9ad);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px #f3f1ea,inset 0 -2px #9d998d}
+.screen::after{content:"";position:absolute;right:22px;bottom:3px;width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80}
+.desk{position:relative;height:100%;overflow:hidden;font:13px/1.4 var(--win);color:#000;background:#0f7f7f;
+  background-image:radial-gradient(ellipse at 50% 40%,#1b9494,#0c6f6f 75%);box-shadow:inset 0 0 0 2px #5f5c54}
+.raised{box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--lo),inset 2px 2px var(--lt)}
+.sunk{box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
+
+.icons{position:absolute;left:10px;top:10px;display:grid;gap:14px;z-index:2}
+.icon{display:grid;justify-items:center;gap:4px;width:74px;padding:4px 2px;font:12px var(--win);color:#fff;background:none;border:1px dotted transparent;cursor:pointer;text-shadow:1px 1px #063f3f}
+.icon:hover span:last-child,.icon:focus-visible span:last-child{background:var(--sel)}
+.gl{width:34px;height:34px;display:block;position:relative}
+.gl.calc{background:linear-gradient(#e9e9e9,#b9b9b9);border:1px solid #333;border-radius:3px}
+.gl.calc::before{content:"";position:absolute;left:5px;right:5px;top:5px;height:8px;background:#9fd6a5;border:1px solid #333}
+.gl.calc::after{content:"";position:absolute;left:6px;right:6px;top:17px;height:11px;background:repeating-linear-gradient(90deg,#555 0 4px,transparent 4px 7px)}
+.gl.doc{width:28px;background:#fff;border:1px solid #333;clip-path:polygon(0 0,70% 0,100% 28%,100% 100%,0 100%)}
+.gl.doc::after{content:"";position:absolute;left:5px;right:6px;top:12px;height:14px;background:repeating-linear-gradient(#777 0 1px,transparent 1px 4px)}
 
 /* windows */
-.win{position:absolute;z-index:10;display:flex;flex-direction:column;max-height:calc(100% - 16px);background:var(--surface);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--sh)}
+.win{position:absolute;z-index:10;display:flex;flex-direction:column;max-height:calc(100% - 52px);padding:3px;background:var(--face);box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--lt),inset -2px -2px var(--lo),inset 2px 2px var(--hi),0 14px 34px rgba(0,0,0,.35)}
 .win[hidden],.hrow[hidden]{display:none}
-.tbar{flex:none;display:flex;align-items:center;gap:10px;min-height:38px;padding:4px 4px 4px 12px;background:var(--ink);color:var(--surface);cursor:grab;user-select:none;touch-action:none}
-.win:not(.front) .tbar{background:color-mix(in srgb,var(--ink) 62%,var(--surface))}
+.tbar{flex:none;display:flex;align-items:center;gap:6px;height:24px;padding:0 3px 0 4px;background:linear-gradient(90deg,var(--navy),#3a6ea5);color:#fff;cursor:grab;user-select:none;touch-action:none}
+.win:not(.front) .tbar{background:linear-gradient(90deg,#7f7f7f,#b5b5b5);color:#dcdcdc}
 .dragging .tbar{cursor:grabbing}
-.dragging{box-shadow:10px 10px 0 var(--sh)}
-.tbar b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbar small{font-size:12px;font-weight:700;opacity:.75;white-space:nowrap}
-.x{font:800 20px var(--f);background:none;border:0;color:inherit;width:32px;height:30px;cursor:pointer}
-.x:hover{background:var(--hit);color:#111}
-.wbody{flex:1;min-height:0;overflow:auto;padding:16px}
-#app{width:620px}
-.note{width:300px;background:var(--paper)}
-.note .wbody{display:grid;gap:12px}
-.note h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
-.note p{margin:0;font-size:14px}
-.note small{font-size:12px;color:var(--muted)}
-.mail{width:440px;height:min(540px,calc(100% - 32px))}
-.mail.pop{animation:pop .28s ease-out;transform-origin:0 0}
+.tbar b{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti{flex:none;width:16px;height:16px;display:grid;place-items:center;font:bold 8px var(--win);background:var(--glow);color:var(--navy);border:1px solid #000}
+.tb{flex:none;width:18px;height:16px;padding:0;display:grid;place-items:center;font:bold 12px/1 var(--win);color:#000;background:var(--face);border:0;cursor:pointer;box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--lo),inset 2px 2px var(--lt)}
+.tb:active{box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--lo)}
+.sbar{flex:none;display:flex;gap:4px;align-items:center;margin-top:3px;font-size:12px}
+.sbar>span{flex:1;padding:2px 6px;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
 
-/* calc: a compact desktop form, dark with teal panels */
-#app{width:460px;--a:#2bb3a3;--rule:#2c3a39;--muted:#8aa3a0;--warn:#ff8a6e;background:#121b1b;color:#e6efee;font-family:"Segoe UI",system-ui,sans-serif}
-#app .tbar{background:#0b1212;color:#e6efee;font-family:var(--f)}
-#app:not(.front) .tbar{background:#2a3534}
-.calc{display:grid;gap:10px;padding:12px}
-.pn{border:1px solid var(--a);padding:10px 12px}
-.pn>b{font-size:14px}
-.cks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px;font-size:14px}
-.ck{display:inline-flex;align-items:center;gap:7px}
-.ck i{width:15px;height:15px;border:1px solid var(--muted);display:grid;place-items:center;font:700 11px/1 sans-serif;color:#0b1212;transition:background .3s}
-.ck.on i{background:var(--a);border-color:var(--a)}
+/* controls */
+.btn{font:13px var(--win);color:#000;min-height:26px;padding:2px 14px;background:var(--face);border:0;cursor:pointer;box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--hi),inset -2px -2px var(--lo),inset 2px 2px var(--lt)}
+.btn:active:not(:disabled){box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--lo),inset -2px -2px var(--lt);padding:3px 13px 1px 15px}
+.btn.def{font-weight:bold;outline:1px solid #000;outline-offset:-1px;box-shadow:inset -2px -2px var(--dk),inset 2px 2px var(--hi),inset -3px -3px var(--lo),inset 3px 3px var(--lt)}
+.btn:disabled{color:var(--lo);text-shadow:1px 1px var(--hi);cursor:default}
+.btn:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.in{display:block;flex:1;min-height:22px;padding:2px 5px;background:#fff;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
+.in.big{font-weight:bold;font-size:15px}
+.in.sq{flex:none;width:56px;text-align:center;font-size:17px;font-weight:bold}
+.grp{margin:0;padding:6px 10px 9px;border:2px groove #f4f4f4}
+.grp legend{padding:0 4px;font-size:12px}
+.cks{display:flex;flex-wrap:wrap;gap:4px 18px}
+.ck{display:inline-flex;align-items:center;gap:6px}
+.ck i{width:13px;height:13px;display:grid;place-items:center;background:#fff;font:bold 11px/1 var(--win);font-style:normal;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
 .ck.on i::after{content:"✓"}
-.line{display:flex;align-items:center;gap:10px}
-.k{font-size:13px;color:var(--muted);white-space:nowrap}
-.in{display:block;flex:1;min-height:30px;padding:4px 8px;background:#0b1212;border:1px solid var(--rule);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.in.big{font-size:17px;font-weight:700}
-.in.sq{flex:none;width:60px;text-align:center;font-size:18px;font-weight:700}
-.fields,.grid2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
-.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px}
-.drawno{display:grid;gap:6px;justify-items:center;align-content:center}
-.drawno .in:not(.sq){width:100%;text-align:center}
-.items summary{cursor:pointer;font-size:13px;color:var(--muted)}
-.items[open] summary{margin-bottom:8px}
-.chip{border:1px solid var(--a);padding:4px 12px;font-size:14px;white-space:nowrap}
-.muted{font-size:12px;color:var(--muted);flex:1;text-align:center;line-height:1.3}
-.ta{min-height:58px;padding:6px 8px;background:#0b1212;border:1px solid var(--rule);font-size:13px;white-space:pre-wrap}
-.sbar{flex:none;padding:5px 12px;border-top:1px solid var(--rule);font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#app .btn{font:600 14px "Segoe UI",system-ui,sans-serif;min-height:32px;padding:4px 14px;background:transparent;color:#e6efee;border:1px solid var(--a);box-shadow:none}
-#app .btn:hover:not(:disabled){background:rgba(43,179,163,.18)}
-#app .btn.pri{background:var(--a);color:#0b1212;font-weight:700}
-#app .btn:active{transform:translate(1px,1px)}
-#app tfoot th,#app tfoot td{border-top-color:var(--a)}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
-th,td{padding:4px 7px;border-bottom:1px solid var(--rule);white-space:nowrap}
-thead th{font-size:12px;color:var(--muted);text-align:right;font-weight:700}
-thead th:first-child,tbody th,tfoot th{text-align:left}
-tbody th{font-weight:500}
-td{text-align:right}
-tfoot th,tfoot td{font-weight:800;border-bottom:0;border-top:2px solid var(--ink)}
-tr.cut td:last-child{color:var(--warn);font-weight:800}
-.z,.blank{color:var(--muted)}
-.hot{background:var(--hit)!important;color:#111!important}
-.trace-cell{outline:2px dashed var(--hit);outline-offset:-2px}
+.hot{background:var(--sel)!important;color:#fff!important}
+.trace-cell{outline:2px dotted var(--sel);outline-offset:-2px}
 [data-f]{transition:background .35s,color .35s}
-.btn{font:700 15px var(--f);min-height:42px;padding:8px 16px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
-.btn.pri{background:var(--hit);color:#111}
-.btn:disabled{opacity:.45;cursor:default}
-.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
+
+/* calc */
+#app{width:410px}
+.calc{flex:1;min-height:0;overflow:auto;display:grid;gap:8px;padding:8px 6px 6px}
+.row{display:flex;align-items:center;gap:8px}
+.k{font-size:12px;white-space:nowrap}
+.fields,.grid2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 8px;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+.drawno{display:grid;gap:5px;justify-items:center;align-content:center}
+.drawno .in:not(.sq){width:100%;text-align:center}
+.items summary{cursor:pointer;font-size:12px}
+.items[open] summary{margin-bottom:6px}
+.chip{padding:3px 8px;font-size:12px;white-space:nowrap;background:#fff;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+.muted{flex:1;font-size:11px;color:#444;text-align:center;line-height:1.25}
+.ta{min-height:50px;padding:4px 6px;background:#fff;font-size:12px;white-space:pre-wrap;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
 .manual #pull,.manual #genNote{display:none}
+.scroll{overflow-x:auto;background:#fff;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:2px 6px;border-bottom:1px solid #e2e2e2;white-space:nowrap}
+thead th{background:var(--face);font-weight:normal;text-align:right;box-shadow:inset -1px -1px var(--lo),inset 1px 1px var(--hi)}
+thead th:first-child,tbody th,tfoot th{text-align:left}
+tbody th{font-weight:normal}
+td{text-align:right}
+tfoot th,tfoot td{font-weight:bold;border-top:1px solid #000}
+tr.cut td:last-child{color:#a00;font-weight:bold}
+.z,.blank{color:#888}
 
 /* mail */
-.hrow{flex:none;display:flex;gap:10px;padding:7px 14px;border-bottom:1px solid var(--rule);font-size:14px}
-.hrow>span{color:var(--muted);width:4.5em;flex:none}
-.body{flex:1;min-height:0;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.6;overflow:auto}
-.wfoot{flex:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:8px 14px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
-.tok{background:color-mix(in srgb,var(--hit) 24%,transparent);border-bottom:2px solid var(--hit);padding:0 2px;font-weight:700;cursor:help;animation:pop .35s ease-out}
-.steps{margin:0;padding-left:1.4em;white-space:normal;display:grid;gap:8px}
-.steps li{color:var(--muted)}
+.mail{width:420px;height:min(470px,calc(100% - 60px))}
+.mail.pop{animation:pop .22s ease-out;transform-origin:0 0}
+.hdrs{flex:none;display:grid;gap:4px;padding:6px 4px}
+.hrow{display:flex;align-items:center;gap:8px}
+.hrow>span{width:52px;flex:none;text-align:right;font-size:12px}
+.hrow>span::after{content:":"}
+.body{flex:1;min-height:0;padding:8px 10px;background:#fff;white-space:pre-wrap;font-size:13px;line-height:1.55;overflow:auto;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
+.tok{background:#fff1b8;border-bottom:2px solid var(--navy);padding:0 1px;font-weight:bold;cursor:help;animation:pop .3s ease-out}
+.steps{margin:0;padding-left:1.4em;white-space:normal;display:grid;gap:6px}
+.steps li{color:#777}
 .steps li span{float:right;margin-left:8px;font-variant-numeric:tabular-nums}
-.steps li.now{color:var(--ink);font-weight:700}
-.steps li.done{color:var(--ink)}
-.steps li.done::marker{color:var(--ok)}
-.clock{font-size:15px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.steps li.now{color:#000;font-weight:bold}
+.steps li.done{color:#000}
+.steps li.done::marker{color:#0a7d2c}
+.clock{font-weight:bold;font-variant-numeric:tabular-nums}
 
-/* readme: mode toggle and comparison */
-.seg{display:flex;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--sh);width:max-content;background:var(--surface)}
-.seg button{font:700 14px var(--f);min-height:40px;padding:6px 14px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
-.seg button+button{border-left:2px solid var(--ink)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
-.seg button:disabled{cursor:default}
-.cmp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:13px}
-.cmp .bar2{height:12px;border:2px solid var(--ink);background:var(--surface)}
-.cmp .bar2 i{display:block;height:100%;background:var(--ink)}
-.cmp .bar2.d i{background:var(--hit)}
-.cmp b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cmp p{grid-column:1/-1;margin:0;font-size:12px;color:var(--muted)}
-.cmp strong{font-size:14px;color:var(--ink)}
+/* notepad */
+.note{width:380px}
+.np{padding:10px 12px;background:#fff;font:13px/1.5 "Lucida Console",Consolas,monospace;white-space:pre-wrap;overflow:auto;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk),inset -2px -2px var(--lt)}
 
 /* taskbar */
-.taskbar{position:fixed;left:0;right:0;bottom:0;z-index:1000;height:var(--tb);display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--surface);border-top:2px solid var(--ink)}
-.logo{flex:none;width:36px;height:36px;display:grid;place-items:center;margin-right:4px;background:var(--hit);color:#111;border:2px solid var(--ink);font-weight:800;font-size:13px}
-.task{font:700 14px var(--f);height:38px;padding:0 12px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taskbar{position:absolute;left:0;right:0;bottom:0;z-index:500;height:32px;display:flex;align-items:center;gap:4px;padding:2px 3px;background:var(--face);box-shadow:inset 0 1px var(--lt),inset 0 2px var(--hi)}
+.start{display:flex;align-items:center;gap:5px;font-weight:bold;padding:2px 8px 2px 5px}
+.start[aria-expanded=true]{box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--lo)}
+.mark{width:16px;height:16px;display:grid;place-items:center;font:bold 8px var(--win);background:var(--navy);color:var(--glow)}
+.sep{width:2px;align-self:stretch;margin:2px 2px;box-shadow:inset 1px 0 var(--lo),inset -1px 0 var(--hi)}
+.task{width:150px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .task[hidden]{display:none}
-.task[aria-current=true]{background:var(--ink);color:var(--surface)}
-.tray{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:13px;font-weight:700;white-space:nowrap}
-.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.task[aria-current=true]{font-weight:bold;background:repeating-conic-gradient(#fff 0 25%,var(--face) 0 50%) 0 0/2px 2px;box-shadow:inset 1px 1px var(--dk),inset -1px -1px var(--hi),inset 2px 2px var(--lo)}
+.tray{margin-left:auto;display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;font-size:12px;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi)}
+.netico{width:14px;height:10px;border:1px solid #000;background:#3a6ea5;position:relative}
+.netico::after{content:"";position:absolute;left:4px;bottom:-4px;width:4px;height:3px;background:#000}
+.startmenu{position:absolute;left:3px;bottom:32px;z-index:600;display:flex;padding:3px;background:var(--face);box-shadow:inset -1px -1px var(--dk),inset 1px 1px var(--lt),inset -2px -2px var(--lo),inset 2px 2px var(--hi),4px 4px 10px rgba(0,0,0,.3)}
+.startmenu[hidden]{display:none}
+.band{writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 3px;background:linear-gradient(var(--navy),#3a6ea5);color:#c9d3e6;font:bold 18px var(--win);letter-spacing:.02em}
+.band b{color:#fff}
+.menu{display:grid;min-width:170px;padding:2px 0}
+.menu button{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;font:13px var(--win);color:#000;background:none;border:0;text-align:left;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--sel);color:#fff;outline:0}
 
-.sheet{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}
+.sheet{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;font:13px var(--win);color:#000}
 .sheet[hidden]{display:none}
 .sheet .win{position:relative;width:min(560px,100%);max-height:85vh}
 .sheet .tbar{cursor:default}
-.sheet pre{margin:0;padding:14px;overflow:auto;font:13px/1.45 ui-monospace,Consolas,monospace}
-@keyframes pop{from{transform:scale(.94);opacity:.2}to{transform:none;opacity:1}}
+.sheet .hrow{padding:6px 4px;font-size:12px}
+.sheet pre{margin:0;padding:10px;overflow:auto;background:#fff;font:12px/1.45 "Lucida Console",Consolas,monospace;box-shadow:inset 1px 1px var(--lo),inset -1px -1px var(--hi),inset 2px 2px var(--dk)}
+@keyframes pop{from{transform:scale(.92);opacity:.2}to{transform:none;opacity:1}}
 
-/* narrow screens: a desktop doesn't fit, so stack everything and keep the wires */
-@media(max-width:1099px){
+/* narrow: systems above and below the screen, windows stacked inside it */
+@media(max-width:1149px){
   body{overflow:auto}
-  .desk{height:auto;min-height:calc(100vh - var(--tb));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 14px;padding:16px 16px calc(var(--tb) + 28px);grid-template-areas:"n n" "b i" "a a" "l p" "m m"}
-  .win:not(.sheet .win),.node{position:relative;left:auto!important;top:auto!important;width:auto!important;max-height:none}
+  .void{height:auto;grid-template-columns:minmax(0,1fr);row-gap:44px;padding:18px 14px 30px}
+  .col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .screen{padding:8px}
+  .desk{height:auto;display:grid;gap:12px;padding:12px 12px 46px}
+  .icons{display:none}
+  .win:not(.sheet .win){position:relative;left:auto!important;top:auto!important;width:auto!important;max-height:none}
+  .mail{height:auto;min-height:360px}
   .tbar{cursor:default}
-  #readme{grid-area:n}#app{grid-area:a}#mailWin{grid-area:m;height:auto;min-height:380px}
-  .node[data-s=borrower]{grid-area:b}.node[data-s=inspection]{grid-area:i}.node[data-s=loan]{grid-area:l}.node[data-s=payment]{grid-area:p}
-  .tray .sys{display:none}
+  .cmp{width:auto}
 }
-@media(max-width:600px){.wbody{padding:12px}th,td{padding:4px}.task{max-width:120px}}
+@media(max-width:640px){.col{grid-template-columns:minmax(0,1fr)}.node code{display:none}.task{width:auto}}
 @media(prefers-reduced-motion:reduce){.mail.pop,.tok{animation:none}[data-f]{transition:none}}
 </style>
 </head>
 <body>
-<main class="desk" id="desk">
+<div class="void" id="void">
   <svg class="wires" id="wires" aria-hidden="true"></svg>
-  <button class="node" data-s="borrower"></button>
-  <button class="node" data-s="inspection"></button>
-  <button class="node" data-s="loan"></button>
-  <button class="node" data-s="payment"></button>
-
-  <section class="win" id="app" aria-label="Draw Desk">
-    <div class="tbar"><b>Draw Desk</b><small>4 systems connected</small></div>
-    <div class="wbody calc" id="calcBody">
-      <div class="pn"><b>Loan is current:</b>
-        <div class="cks"><span class="ck" data-f="payCur"><i></i>Payments</span><span class="ck" data-f="ins"><i></i>Insurance</span><span class="ck" data-f="mat"><i></i>Not matured</span></div>
-      </div>
-      <div class="pn line"><span class="k">Loan ID</span><output class="in" data-f="loanNo"></output><button class="btn" id="pull">Pull</button></div>
-      <div class="fields">
-        <span class="k">Borrower name</span><output class="in" data-f="entity"></output>
-        <span class="k">Property address</span><output class="in" data-f="address"></output>
-        <span class="k">Total approved</span><output class="in big" data-f="appr"></output>
-      </div>
-      <div class="cols">
-        <div class="pn grid2">
-          <span class="k">Draw fee</span><output class="in" data-f="fee"></output>
-          <span class="k">Net wire</span><output class="in" data-f="net"></output>
-          <span class="k">Holdback left</span><output class="in" data-f="remain"></output>
-          <span class="k">Wire acct</span><output class="in" data-f="last4"></output>
-        </div>
-        <div class="pn drawno"><span class="k">Draw #</span><output class="in sq" data-f="drawNo"></output><span class="k">Inspected</span><output class="in" data-f="inspDate"></output></div>
-      </div>
-      <details class="pn items"><summary>Line items</summary><div class="scroll"><table id="items"></table></div></details>
-      <div class="pn line"><span class="chip" id="status">—</span><span class="muted">Sending as: Draws team</span><button class="btn pri" id="genEmail">Generate email</button></div>
-      <span class="k">Reasons / notes</span>
-      <div class="ta" id="reasons" data-src="inspection"></div>
-      <div class="line"><button class="btn" id="genNote">Generate note</button><button class="btn" id="skip" hidden>Skip animation</button></div>
-    </div>
-    <div class="sbar" id="log" aria-live="polite"></div>
-  </section>
-
-  <section class="win note" id="readme" aria-label="About this demo">
-    <div class="tbar"><b>README.txt</b></div>
-    <div class="wbody">
+  <header class="hd">
+    <div>
       <h1>Draw Desk</h1>
-      <p>One window for a construction-loan draw. Four systems are wired into the calculator, and every figure in the email travels from the system it came from.</p>
-      <small>Drag windows by their title bars. Click a system for its raw response; hover any figure to trace it. Sample data only.</small>
-      <div class="seg" role="group" aria-label="Process">
-        <button id="mManual" aria-pressed="false">Manual</button><button id="mDesk" aria-pressed="true">Draw Desk</button>
-      </div>
+      <p>One window for a construction-loan draw. Six systems feed the calculator, and every figure in the email travels from the system it came from.</p>
+      <small>Drag windows by their title bars · click a system for its raw response · hover any figure to trace it · sample data only</small>
+    </div>
+    <div class="side">
+      <div class="seg" role="group" aria-label="Process"><button id="mManual" aria-pressed="false">Manual</button><button id="mDesk" aria-pressed="true">Draw Desk</button></div>
       <div class="cmp" id="cmp"></div>
     </div>
-  </section>
+  </header>
 
-  <section class="win mail" id="mailWin" hidden aria-label="Message">
-    <div class="tbar"><b id="wtitle">New message</b><button class="x" id="close" aria-label="Close">×</button></div>
-    <div class="hrow"><span id="toLbl">To</span><div id="to"></div></div>
-    <div class="hrow" id="rowSubj"><span>Subject</span><div id="subj"></div></div>
-    <div class="body" id="body"></div>
-    <div class="wfoot"><span id="stat">Writing…</span><button class="btn sm" id="copy">Copy</button></div>
-  </section>
-</main>
+  <div class="col" id="colL">
+    <button class="node" data-s="borrower"></button>
+    <button class="node" data-s="inspection"></button>
+    <button class="node" data-s="loan"></button>
+  </div>
 
-<nav class="taskbar" aria-label="Taskbar">
-  <span class="logo" aria-hidden="true">DD</span>
-  <button class="task" id="tApp">Draw Desk</button>
-  <button class="task" id="tNote">README.txt</button>
-  <button class="task" id="tMail" hidden>New message</button>
-  <div class="tray"><span class="sys"><i class="led"></i>4 systems online</span><span id="clock"></span></div>
-</nav>
+  <div class="screen">
+    <main class="desk" id="desk">
+      <div class="icons">
+        <button class="icon" data-open="app"><span class="gl calc"></span><span>Draw Desk</span></button>
+        <button class="icon" data-open="readme"><span class="gl doc"></span><span>README.txt</span></button>
+      </div>
+
+      <section class="win" id="app" aria-label="Draw Desk">
+        <div class="tbar"><span class="ti">DD</span><b>Draw Desk</b><button class="tb" data-open="readme" aria-label="Help">?</button></div>
+        <div class="calc" id="calcBody">
+          <fieldset class="grp"><legend>Loan is current</legend>
+            <div class="cks"><span class="ck" data-f="payCur"><i></i>Payments</span><span class="ck" data-f="ins"><i></i>Insurance</span><span class="ck" data-f="mat"><i></i>Not matured</span></div>
+          </fieldset>
+          <div class="row"><span class="k">Loan ID:</span><output class="in" data-f="loanNo"></output><button class="btn" id="pull">Pull</button></div>
+          <div class="fields">
+            <span class="k">Borrower name:</span><output class="in" data-f="entity"></output>
+            <span class="k">Property address:</span><output class="in" data-f="address"></output>
+            <span class="k">Total approved:</span><output class="in big" data-f="appr"></output>
+          </div>
+          <div class="cols">
+            <fieldset class="grp grid2"><legend>Wire</legend>
+              <span class="k">Draw fee</span><output class="in" data-f="fee"></output>
+              <span class="k">Net wire</span><output class="in" data-f="net"></output>
+              <span class="k">Holdback left</span><output class="in" data-f="remain"></output>
+              <span class="k">Account</span><output class="in" data-f="last4"></output>
+            </fieldset>
+            <fieldset class="grp drawno"><legend>Draw</legend><output class="in sq" data-f="drawNo"></output><span class="k">Inspected</span><output class="in" data-f="inspDate"></output></fieldset>
+          </div>
+          <details class="items"><summary>Line items</summary><div class="scroll"><table id="items"></table></div></details>
+          <div class="row"><span class="chip" id="status">—</span><span class="muted">Sending as:<br>Draws team</span><button class="btn def" id="genEmail">Generate email</button></div>
+          <span class="k">Reasons / notes:</span>
+          <div class="ta" id="reasons" data-src="inspection"></div>
+          <div class="row"><button class="btn" id="genNote">Generate note</button><button class="btn" id="skip" hidden>Skip animation</button></div>
+        </div>
+        <div class="sbar"><span id="log" aria-live="polite"></span></div>
+      </section>
+
+      <section class="win note" id="readme" hidden aria-label="README">
+        <div class="tbar"><span class="ti">TXT</span><b>README.txt - Notepad</b><button class="tb" data-close aria-label="Close">×</button></div>
+<div class="np">DRAW DESK
+=========
+One window for a construction-loan draw.
+
+Six systems sit outside this PC. Draw
+Desk pulls from all of them, works the
+draw, and writes the approval email.
+
+- Generate email: watch each figure
+  travel from its system, through the
+  calc, into the message.
+- Hover a figure to trace its source.
+- Click a system for its raw response.
+- Manual (top right): the same draw
+  done by hand, timed.
+
+All data is made up.</div>
+      </section>
+
+      <section class="win mail" id="mailWin" hidden aria-label="Message">
+        <div class="tbar"><span class="ti">@</span><b id="wtitle">New Message</b><button class="tb" id="close" aria-label="Close">×</button></div>
+        <div class="hdrs">
+          <div class="hrow"><span id="toLbl">To</span><div class="in" id="to"></div></div>
+          <div class="hrow" id="rowSubj"><span>Subject</span><div class="in" id="subj"></div></div>
+        </div>
+        <div class="body" id="body"></div>
+        <div class="sbar"><span id="stat">Writing…</span><button class="btn" id="copy">Copy</button></div>
+      </section>
+
+      <div class="startmenu" id="startmenu" hidden>
+        <div class="band">Draw<b>OS</b></div>
+        <div class="menu"><button data-open="app">Draw Desk</button><button data-open="readme">README.txt</button></div>
+      </div>
+      <nav class="taskbar" aria-label="Taskbar">
+        <button class="btn start" id="start" aria-expanded="false"><span class="mark">DD</span>Start</button>
+        <span class="sep"></span>
+        <button class="btn task" id="tApp">Draw Desk</button>
+        <button class="btn task" id="tNote" hidden>README.txt</button>
+        <button class="btn task" id="tMail" hidden>New Message</button>
+        <div class="tray"><span class="netico" title="6 systems online"></span><span id="clock"></span></div>
+      </nav>
+    </main>
+  </div>
+
+  <div class="col" id="colR">
+    <button class="node" data-s="payment"></button>
+    <button class="node" data-s="insurance"></button>
+    <button class="node" data-s="bank"></button>
+  </div>
+</div>
 
 <div class="sheet" id="sheet" hidden>
-  <div class="win" role="dialog" aria-modal="true" aria-labelledby="shTitle">
-    <div class="tbar"><b id="shTitle"></b><button class="x" id="shClose" aria-label="Close">×</button></div>
+  <div class="win front" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="tbar"><b id="shTitle"></b><button class="tb" id="shClose" aria-label="Close">×</button></div>
     <div class="hrow"><code id="shEp"></code></div>
     <pre id="shPre"></pre>
   </div>
@@ -248,23 +325,28 @@ tr.cut td:last-child{color:var(--warn);font-weight:800}
 <script>
 {
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,wide=matchMedia('(min-width:1100px)');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,wide=matchMedia('(min-width:1150px)');
 const fmtDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ponytail: mock API payloads; swap for fetch() calls when a real backend exists
-const loan={loan_number:'CL-24-0187',property:'412 Alder St, Denton, TX 76201',borrower_entity:'Harbor Lane Homes LLC',draw_fee:150,maturity:'2027-09-01',insurance_expires:'2027-06-30',
+const loan={loan_number:'CL-24-0187',property:'412 Alder St, Denton, TX 76201',borrower_entity:'Harbor Lane Homes LLC',draw_fee:150,maturity:'2027-09-01',
   budget:[['Foundation',28000],['Framing',46000],['Roofing',18000],['Plumbing rough',15000],['Electrical rough',14000],['Drywall',22000],['Finish carpentry',31000],['Exterior',24000]].map(([item,amount])=>({item,amount}))};
 const borrower={draw_request_id:'DR-0187-04',draw_number:4,submitted:'2026-12-02',contact:{name:'Dana Ruiz',email:'dana@harborlane.example'},
   lines:[{item:'Framing',requested:23000},{item:'Roofing',requested:12000},{item:'Plumbing rough',requested:9500},{item:'Electrical rough',requested:4000}]};
 const insp={inspection_id:'INS-7730',inspector:'R. Okafor',completed:'2026-12-04',
   lines:[['Foundation',100],['Framing',100],['Roofing',60],['Plumbing rough',70],['Electrical rough',25],['Drywall',0],['Finish carpentry',0],['Exterior',0]].map(([item,pct])=>({item,pct}))};
-const pay={account_last4:'4417',interest_status:'current',draws:[{n:1,date:'2026-09-15',amount:18000,lines:{Foundation:18000}},{n:2,date:'2026-10-14',amount:21000,lines:{Foundation:10000,Framing:11000}},{n:3,date:'2026-11-12',amount:12000,lines:{Framing:12000}}]};
+const pay={interest_status:'current',draws:[{n:1,date:'2026-09-15',amount:18000,lines:{Foundation:18000}},{n:2,date:'2026-10-14',amount:21000,lines:{Foundation:10000,Framing:11000}},{n:3,date:'2026-11-12',amount:12000,lines:{Framing:12000}}]};
+const ins={policy_number:'HO-55120',carrier:'Sample Mutual (demo)',status:'active',expires:'2027-06-30'};
+const bank={account_name:'Harbor Lane Homes LLC',account_last4:'4417',verified:'2026-08-30'};
 const SRC={
   borrower:{name:'Borrower portal',ico:'BP',ep:'GET /borrower-portal/draw-requests/DR-0187-04',ms:142,data:borrower,head:`Draw request #${borrower.draw_number}`,sub:`Submitted ${fmtDate(borrower.submitted)}`},
   inspection:{name:'Inspection portal',ico:'IP',ep:'GET /inspections/INS-7730',ms:118,data:insp,head:`Inspection ${insp.inspection_id}`,sub:`${fmtDate(insp.completed)} · ${insp.inspector}`},
-  loan:{name:'Loan data',ico:'LD',ep:'GET /loans/CL-24-0187',ms:96,data:loan,head:loan.loan_number,sub:'Budget and fee schedule'},
-  payment:{name:'Payment data',ico:'PD',ep:'GET /payments?loan=CL-24-0187',ms:87,data:pay,head:`${pay.draws.length} draws funded`,sub:`Wires to acct ending ${pay.account_last4}`}};
+  loan:{name:'Loan data',ico:'LD',ep:'GET /loans/CL-24-0187',ms:96,data:loan,head:loan.loan_number,sub:'Budget, fee and maturity'},
+  payment:{name:'Payment data',ico:'PD',ep:'GET /payments?loan=CL-24-0187',ms:87,data:pay,head:`${pay.draws.length} draws funded`,sub:'Interest current'},
+  insurance:{name:'Insurance',ico:'IN',ep:'GET /insurance/policies?loan=CL-24-0187',ms:104,data:ins,head:'Policy active',sub:`Expires ${fmtDate(ins.expires)}`},
+  bank:{name:'Bank',ico:'BK',ep:'GET /bank/accounts?entity=harbor-lane',ms:131,data:bank,head:`Acct ending ${bank.account_last4}`,sub:`Verified ${fmtDate(bank.verified)}`}};
+const SIDE={borrower:[0,0],inspection:[0,1],loan:[0,2],payment:[1,0],insurance:[1,1],bank:[1,2]}; // [column, slot]
 
 // the draw math: approve the lesser of the request and what inspection supports, net of prior funding
 const rows=loan.budget.map(b=>{
@@ -276,37 +358,41 @@ const T=['budget','prior','req','appr'].reduce((o,k)=>(o[k]=rows.reduce((s,r)=>s
 
 const F={},D3=['borrower','inspection','payment'];
 const def=(f,src,v,k='s')=>F[f]={src,v,k};
-def('loanNo',['loan'],loan.loan_number);def('address',['loan'],loan.property);
-def('payCur',['payment'],pay.interest_status==='current');def('ins',['loan'],loan.insurance_expires>borrower.submitted);def('mat',['loan'],loan.maturity>borrower.submitted);def('property',['loan'],loan.property.split(',')[0]);def('entity',['loan'],loan.borrower_entity);
+def('loanNo',['loan'],loan.loan_number);def('address',['loan'],loan.property);def('property',['loan'],loan.property.split(',')[0]);def('entity',['loan'],loan.borrower_entity);
+def('payCur',['payment'],pay.interest_status==='current');def('ins',['insurance'],ins.status==='active'&&ins.expires>borrower.submitted);def('mat',['loan'],loan.maturity>borrower.submitted);
 def('contact',['borrower'],borrower.contact.name);def('first',['borrower'],borrower.contact.name.split(' ')[0]);def('email',['borrower'],borrower.contact.email);def('drawNo',['borrower'],'#'+borrower.draw_number);
 def('inspDate',['inspection'],fmtDate(insp.completed));
 rows.forEach((r,i)=>{def('budget-'+i,['loan'],r.budget,'$');def('prior-'+i,['payment'],r.prior,'$');def('req-'+i,['borrower'],r.req,'$');def('pct-'+i,['inspection'],r.pct,'%');def('appr-'+i,D3,r.appr,'$')});
 def('budgetT',['loan'],T.budget,'$');def('prior',['payment'],T.prior,'$');def('req',['borrower'],T.req,'$');def('appr',D3,T.appr,'$');
-def('fee',['loan'],loan.draw_fee,'$');def('net',[...D3,'loan'],T.appr-loan.draw_fee,'$');def('remain',['loan',...D3],T.budget-T.prior-T.appr,'$');def('last4',['payment'],pay.account_last4);
+def('fee',['loan'],loan.draw_fee,'$');def('net',[...D3,'loan'],T.appr-loan.draw_fee,'$');def('remain',['loan',...D3],T.budget-T.prior-T.appr,'$');def('last4',['bank'],bank.account_last4);
 const usd=(v,c)=>'$'+v.toLocaleString('en-US',c?{minimumFractionDigits:2,maximumFractionDigits:2}:{});
 const txt=(f,mail)=>{const{v,k}=F[f];return k==='$'?usd(v,mail):k==='%'?v+'%':String(v)};
 
 let filled=new Set(Object.keys(SRC)),busy=false,fast=false;
 const has=f=>F[f].src.every(s=>filled.has(s));
 const cut=rows.map((r,i)=>({...r,i})).filter(r=>r.appr<r.req);
-const desk=$('#desk'),app=$('#app'),calc=$('#calcBody'),mailWin=$('#mailWin'),readme=$('#readme');
+const voidEl=$('#void'),desk=$('#desk'),app=$('#app'),calc=$('#calcBody'),mailWin=$('#mailWin'),readme=$('#readme');
 const nodeEl=Object.fromEntries(Object.keys(SRC).map(s=>[s,$(`.node[data-s="${s}"]`)]));
 
+$('#items').innerHTML=`<thead><tr><th>Line item</th><th>Budget</th><th>Prior</th><th>Request</th><th>Insp.</th><th>Approved</th></tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr><th>${r.item}</th>${['budget','prior','req','pct','appr'].map(c=>`<td data-f="${c}-${i}"></td>`).join('')}</tr>`).join('')}</tbody>
+  <tfoot><tr><th>Total</th><td data-f="budgetT"></td><td data-f="prior"></td><td data-f="req"></td><td></td><td data-f="appr"></td></tr></tfoot>`;
 function renderCalc(){
   for(const el of calc.querySelectorAll('[data-f]')){
     const{src,v,k}=F[el.dataset.f],ok=src.every(s=>filled.has(s));el.dataset.src=src.join(' ');el.classList.toggle('blank',!ok);
-    if(el.classList.contains('ck'))el.classList.toggle('on',ok&&v);else{el.textContent=ok?txt(el.dataset.f):'';el.classList.toggle('z',ok&&k==='$'&&v===0)}}
+    if(el.classList.contains('ck'))el.classList.toggle('on',ok&&!!v);else{el.textContent=ok?txt(el.dataset.f):'';el.classList.toggle('z',ok&&k==='$'&&v===0)}}
   rows.forEach((r,i)=>$('#items').rows[i+1].classList.toggle('cut',r.appr<r.req&&has('appr-'+i)));
   $('#status').textContent=has('appr')?(cut.length?`Approved · ${cut.length} lines cut`:'Approved'):'—';
   $('#reasons').textContent=has('appr')?cut.map(r=>`${r.item}: inspected ${r.pct}%, request cut by ${usd(r.req-r.appr)}`).join('\n'):'';
 }
 function renderNodes(){for(const[k,n]of Object.entries(nodeEl)){const s=SRC[k];n.innerHTML=`<span class="tag"><span class="ico">${s.ico}</span>${s.name}</span><b>${s.head}</b><span>${s.sub}</span><code>${s.ep}</code><span class="st">200 OK · ${s.ms} ms</span>`;n.setAttribute('aria-label',s.name+', show raw response')}}
 
-// windows: drag by the title bar, click to bring to front
+// windows: drag by the title bar inside the screen, click to bring to front
 let z=10;
-function front(w){w.style.zIndex=++z;document.querySelectorAll('.desk .win').forEach(x=>x.classList.toggle('front',x===w));syncTasks()}
-function pos(w,x,y){const W=desk.clientWidth,H=desk.clientHeight;w.style.left=Math.round(clamp(x,80-w.offsetWidth,W-80))+'px';w.style.top=Math.round(clamp(y,0,Math.max(0,H-44)))+'px'}
-for(const w of [app,readme,mailWin]){
+const wins=[app,readme,mailWin];
+function front(w){w.style.zIndex=++z;wins.forEach(x=>x.classList.toggle('front',x===w));syncTasks()}
+function pos(w,x,y){const W=desk.clientWidth,H=desk.clientHeight-32;w.style.left=Math.round(clamp(x,60-w.offsetWidth,W-60))+'px';w.style.top=Math.round(clamp(y,0,Math.max(0,H-28)))+'px'}
+for(const w of wins){
   w.addEventListener('pointerdown',()=>front(w));
   const h=w.querySelector('.tbar');
   h.addEventListener('pointerdown',e=>{
@@ -317,54 +403,61 @@ for(const w of [app,readme,mailWin]){
     h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);
   });
 }
-function placeMail(){
-  const W=desk.clientWidth,H=desk.clientHeight,ar=app.offsetLeft+app.offsetWidth,w=clamp(W-ar-60,380,460);
-  mailWin.style.width=w+'px';
-  pos(mailWin,Math.min(W-w-24,ar+36),Math.min(readme.offsetTop+readme.offsetHeight+16,H-mailWin.offsetHeight-16));
-}
+function placeMail(){const W=desk.clientWidth,H=desk.clientHeight-32;pos(mailWin,Math.min(W-mailWin.offsetWidth-14,app.offsetLeft+app.offsetWidth-30),Math.min(36,H-mailWin.offsetHeight-10))}
 function place(){
   if(!wide.matches)return;
-  const H=desk.clientHeight,ns=Object.values(nodeEl),hs=ns.map(n=>n.offsetHeight),gap=Math.max(12,(H-hs.reduce((a,b)=>a+b))/(ns.length+1));
-  let y=gap;ns.forEach((n,i)=>{n.style.left='24px';n.style.top=Math.round(y)+'px';y+=hs[i]+gap});
-  if(!app.moved)pos(app,24+ns[0].offsetWidth+88,Math.max(12,(H-app.offsetHeight)/2));
-  if(!readme.moved)pos(readme,desk.clientWidth-readme.offsetWidth-24,20);
+  if(!app.moved)pos(app,98,12);
   if(!mailWin.hidden&&!mailWin.moved)placeMail();
-  for(const w of [app,readme,mailWin])if(!w.hidden)pos(w,w.offsetLeft,w.offsetTop);
+  if(!readme.hidden&&!readme.moved)pos(readme,desk.clientWidth-readme.offsetWidth-30,desk.clientHeight-readme.offsetHeight-60);
+  for(const w of wins)if(!w.hidden)pos(w,w.offsetLeft,w.offsetTop);
 }
+function openW(w){
+  const was=w.hidden;w.hidden=false;
+  if(wide.matches&&was&&!w.moved)(w===mailWin?placeMail:place)();
+  if(w===mailWin&&was&&!reduce){w.classList.remove('pop');w.offsetWidth;w.classList.add('pop')}
+  front(w);if(!wide.matches)w.scrollIntoView({behavior:'smooth',block:'nearest'});drawWires();
+}
+function closeW(w){w.hidden=true;front(app);drawWires()}
+for(const b of document.querySelectorAll('[data-open]'))b.addEventListener('click',()=>{openW(b.dataset.open==='app'?app:readme);startMenu(false)});
+readme.querySelector('[data-close]').onclick=()=>closeW(readme);
 
-// taskbar
+// taskbar and start menu
 const tasks=[[app,$('#tApp')],[readme,$('#tNote')],[mailWin,$('#tMail')]];
 function syncTasks(){for(const[w,b]of tasks){b.hidden=w.hidden;b.setAttribute('aria-current',w.classList.contains('front'))}$('#tMail').textContent=$('#wtitle').textContent}
-for(const[w,b]of tasks)b.onclick=()=>{front(w);if(!wide.matches)w.scrollIntoView({behavior:'smooth',block:'nearest'})};
+for(const[w,b]of tasks)b.onclick=()=>openW(w);
+const startMenu=open=>{$('#startmenu').hidden=!open;$('#start').setAttribute('aria-expanded',open)};
+$('#start').onclick=e=>{e.stopPropagation();startMenu($('#startmenu').hidden)};
+document.addEventListener('click',e=>{if(!e.target.closest('#startmenu'))startMenu(false)});
 const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};tick();setInterval(tick,15000);
 
 // wires: dotted, right-angled, one circle per dot so each can swell as data passes
 const GAP=11,R0=2,RMAX=6.5,SW=34,wires=$('#wires'),W={};
 for(const id of [...Object.keys(SRC),'mail']){const g=document.createElementNS(NS,'g');g.setAttribute('class','wire');wires.append(g);W[id]={g,dots:[],L:0}}
 const cx=r=>(r.l+r.r)/2,cy=r=>(r.t+r.b)/2;
-function route(a,b,i){ // ponytail: one Z-shaped elbow per wire, no obstacle avoidance; windows sit above the wires anyway
-  const f=i<0?.5:.3+.4*i/3;
-  if(b.l>=a.r+8||b.r<=a.l-8){const r=b.l>=a.r+8,x1=r?a.r:a.l,x2=r?b.l:b.r,y1=cy(a),y2=b.t+(b.b-b.t)*(i<0?.5:(i+1)/5),mx=x1+(x2-x1)*f;return[[x1,y1],[mx,y1],[mx,y2],[x2,y2]]}
-  const d=b.t>=cy(a),y1=d?a.b:a.t,y2=d?b.t:b.b,x1=cx(a),x2=b.l+(b.r-b.l)*(i<0?.5:i%2?.7:.3),my=y1+(y2-y1)*f;return[[x1,y1],[x1,my],[x2,my],[x2,y2]];
+// ponytail: one elbow per wire, bent out in the void so it runs straight across the screen; no obstacle avoidance
+function route(a,b,fr,j){
+  if(b.l>=a.r||b.r<=a.l){const r=b.l>=a.r,x1=r?a.r:a.l,x2=r?b.l:b.r,y1=cy(a),y2=b.t+(b.b-b.t)*fr,mx=j<0?(x1+x2)/2:x1+(r?1:-1)*(16+12*j);return[[x1,y1],[mx,y1],[mx,y2],[x2,y2]]}
+  const d=b.t>=cy(a),y1=d?a.b:a.t,y2=d?b.t:b.b,x1=cx(a),x2=b.l+(b.r-b.l)*fr,my=j<0?(y1+y2)/2:y1+(d?1:-1)*(12+8*j);return[[x1,y1],[x1,my],[x2,my],[x2,y2]];
 }
 function setWire(w,pts){
-  const pos=[];let s0=0;
+  const P=[];let s0=0;
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(!len)continue;const n=Math.max(1,Math.round(len/GAP));
-    for(let k=pos.length?1:0;k<=n;k++){const t=k/n;pos.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,s0+len*t])}s0+=len}
+    for(let k=P.length?1:0;k<=n;k++){const t=k/n;P.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,s0+len*t])}s0+=len}
   w.L=s0;
-  while(w.dots.length<pos.length){const c=document.createElementNS(NS,'circle');c.setAttribute('r',R0);w.g.append(c);w.dots.push(c)}
-  while(w.dots.length>pos.length)w.dots.pop().remove();
-  pos.forEach(([x,y,s],i)=>{const c=w.dots[i];c.s=s;c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1))});
+  while(w.dots.length<P.length){const c=document.createElementNS(NS,'circle');c.setAttribute('r',R0);w.g.append(c);w.dots.push(c)}
+  while(w.dots.length>P.length)w.dots.pop().remove();
+  P.forEach(([x,y,s],i)=>{const c=w.dots[i];c.s=s;c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1))});
 }
 function drawWires(){
-  const dr=desk.getBoundingClientRect(),rel=el=>{const r=el.getBoundingClientRect();return{l:r.left-dr.left,r:r.right-dr.left,t:r.top-dr.top,b:r.bottom-dr.top}},A=rel(app);
-  Object.keys(SRC).forEach((s,i)=>setWire(W[s],route(rel(nodeEl[s]),A,i)));
-  setWire(W.mail,mailWin.hidden?[]:route(A,rel(mailWin),-1));
+  const vr=voidEl.getBoundingClientRect(),rel=el=>{const r=el.getBoundingClientRect();return{l:r.left-vr.left,r:r.right-vr.left,t:r.top-vr.top,b:r.bottom-vr.top}},A=rel(app);
+  for(const[s,[,j]]of Object.entries(SIDE))setWire(W[s],route(rel(nodeEl[s]),A,(j+1)/4,j));
+  setWire(W.mail,mailWin.hidden?[]:route(A,rel(mailWin),.5,-1));
 }
 let wq=0;const queueWires=()=>{wq||(wq=requestAnimationFrame(()=>{wq=0;drawWires()}))};
-const ro=new ResizeObserver(()=>{place();queueWires()});[desk,app,readme,mailWin].forEach(el=>ro.observe(el));
+const ro=new ResizeObserver(()=>{place();queueWires()});[voidEl,desk,app,mailWin,readme].forEach(el=>ro.observe(el));
 document.fonts&&document.fonts.ready.then(()=>{place();drawWires()});
 mailWin.addEventListener('animationend',queueWires);
+addEventListener('scroll',queueWires,{passive:true});
 
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const frame=()=>new Promise(r=>requestAnimationFrame(r));
@@ -381,10 +474,6 @@ function travel(id,ms){return new Promise(res=>{
   requestAnimationFrame(step)})}
 const hot=el=>{if(!el)return;el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),fast?0:900)};
 const log=line=>{$('#log').textContent=line};
-// line items table is built once; renderCalc fills it
-$('#items').innerHTML=`<thead><tr><th>Line item</th><th>Budget</th><th>Prior</th><th>Request</th><th>Insp.</th><th>Approved</th></tr></thead>
-  <tbody>${rows.map((r,i)=>`<tr><th>${r.item}</th>${['budget','prior','req','pct','appr'].map(c=>`<td data-f="${c}-${i}"></td>`).join('')}</tr>`).join('')}</tbody>
-  <tfoot><tr><th>Total</th><td data-f="budgetT"></td><td data-f="prior"></td><td data-f="req"></td><td></td><td data-f="appr"></td></tr></tfoot>`;
 
 // writing: plain text types out, tokens fly source → calc → email
 let used;
@@ -392,7 +481,7 @@ const tk=f=>({f});
 async function type(el,str){if(fast||reduce){el.append(str);return}for(let i=0;i<str.length;i+=3){el.append(str.slice(i,i+3));$('#body').scrollTop=1e6;await frame();if(fast){el.append(str.slice(i+3));return}}}
 async function token(el,f){
   const d=F[f];hot(calc.querySelector(`[data-f="${f}"]`));
-  await Promise.all(d.src.map(s=>travel(s,420)));await travel('mail',360);
+  await Promise.all(d.src.map(s=>travel(s,520)));await travel('mail',380);
   const sp=document.createElement('span');sp.className='tok';sp.dataset.src=d.src.join(' ');sp.dataset.f=f;sp.textContent=txt(f,true);el.append(sp);
   d.src.forEach(s=>used.add(s));used.n++;$('#body').scrollTop=1e6;
 }
@@ -412,17 +501,17 @@ async function run(fn){
 }
 async function pull(){
   filled=new Set();renderCalc();
-  for(const s of ['loan','borrower','inspection','payment']){
-    log(`${SRC[s].ep} → 200 · ${SRC[s].ms} ms`);await travel(s,700);
-    filled.add(s);renderCalc();calc.querySelectorAll(`[data-src~="${s}"]:not(.blank)`).forEach(hot);await wait(fast?0:150);
+  for(const s of ['loan','borrower','inspection','payment','insurance','bank']){
+    log(`${SRC[s].ep} → 200 · ${SRC[s].ms} ms`);await travel(s,650);
+    filled.add(s);renderCalc();calc.querySelectorAll(`[data-src~="${s}"]:not(.blank)`).forEach(hot);await wait(fast?0:120);
   }
   log(`Draw #${borrower.draw_number} calculated: ${cut.length} line item${cut.length===1?'':'s'} reduced by inspection`);
 }
 async function generate(kind){
   if(!has('net'))await pull();
   const email=kind==='email',t0=performance.now();used=new Set();used.n=0;
-  openWin(email?'New message':'Loan note',email?'To':'Loan',email);
-  await wait(fast||reduce?0:320);
+  openWin(email?'New Message':'Loan Note',email?'To':'Loan',email);
+  await wait(fast||reduce?0:280);
   if(email){await write($('#to'),[tk('email')]);await write($('#subj'),['Draw ',tk('drawNo'),' approved: ',tk('property'),' (',tk('loanNo'),')'])}
   else await write($('#to'),[tk('loanNo'),' · ',tk('entity')]);
   await write($('#body'),email?emailBody():noteBody());
@@ -432,21 +521,17 @@ async function generate(kind){
   if(email&&!fast){deskSec=+secs;renderCmp()}
 }
 function openWin(title,toLbl,subj){
-  const was=mailWin.hidden;mailWin.hidden=false;
-  if(wide.matches&&!mailWin.moved)placeMail();
-  if(was&&!reduce){mailWin.classList.remove('pop');mailWin.offsetWidth;mailWin.classList.add('pop')}
   $('#wtitle').textContent=title;$('#toLbl').textContent=toLbl;$('#rowSubj').hidden=!subj;
   ['#to','#subj','#body'].forEach(s=>$(s).textContent='');$('#stat').textContent='Writing…';$('#copy').textContent='Copy';$('#copy').hidden=false;
-  front(mailWin);if(!wide.matches)mailWin.scrollIntoView({behavior:'smooth',block:'nearest'});drawWires();
+  openW(mailWin);
 }
-function closeWin(){mailWin.hidden=true;front(app);drawWires()}
 
 // the "before": same draw done by hand. ponytail: minutes are estimates; replace with your own timed runs
 const STEPS=[
   {t:'Open the borrower portal, find draw request DR-0187-04',m:1.5,s:'borrower',tab:'Borrower portal'},
   {t:'Copy 4 requested amounts into the draw spreadsheet',m:2,f:'[data-f^="req-"]',tab:'Spreadsheet'},
   {t:'Open the inspection portal, copy 8 completion percentages',m:2,s:'inspection',f:'[data-f^="pct-"]',tab:'Inspection portal'},
-  {t:'Look up the budget and draw fee in the loan system',m:1.5,s:'loan',f:'[data-f^="budget-"],[data-f="fee"]',tab:'Loan system'},
+  {t:'Look up the budget, fee, insurance and wire account',m:1.5,s:['loan','insurance','bank'],f:'[data-f^="budget-"],[data-f="fee"],[data-f="last4"],[data-f="ins"]',tab:['Loan system','Insurance','Bank']},
   {t:'Add up prior draws from the payment records',m:2,s:'payment',f:'[data-f^="prior-"]',tab:'Payment records'},
   {t:'Work the approvals by hand and catch the two short lines',m:2,f:'[data-f^="appr"],[data-f="net"],[data-f="remain"]'},
   {t:'Retype 21 figures into the email template',m:3,tab:'Email'},
@@ -454,30 +539,30 @@ const STEPS=[
 let manualSec=0,deskSec=0,mode='desk';
 const clock=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 async function runManual(){
-  openWin('Manual process','Draw',false);$('#to').textContent=`${loan.loan_number} · draw #${borrower.draw_number}`;$('#copy').hidden=true;
+  openWin('Manual Process','Draw',false);$('#to').textContent=`${loan.loan_number} · draw #${borrower.draw_number}`;$('#copy').hidden=true;
   $('#body').innerHTML=`<ol class="steps">${STEPS.map(s=>`<li>${s.t}<span>${s.m} min</span></li>`).join('')}</ol>`;
   const lis=$('#body').querySelectorAll('li'),tabs=new Set();let sim=0;
   for(const [i,s] of STEPS.entries()){
-    lis[i].classList.add('now');const n=s.s&&nodeEl[s.s];n&&n.classList.add('lit');
-    if(s.f)calc.querySelectorAll(s.f).forEach(hot);if(s.tab)tabs.add(s.tab);
+    lis[i].classList.add('now');const ns=[].concat(s.s||[]).map(k=>nodeEl[k]);ns.forEach(n=>n.classList.add('lit'));
+    if(s.f)calc.querySelectorAll(s.f).forEach(hot);[].concat(s.tab||[]).forEach(t=>tabs.add(t));
     const from=sim,to=sim+s.m*60,ms=fast||reduce?0:1300,t0=performance.now();
     while(true){const k=ms?Math.min(1,(performance.now()-t0)/ms):1;sim=fast?to:from+(to-from)*k;
-      $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> elapsed · ${tabs.size} tabs open`;if(k>=1||fast)break;await frame()}
-    sim=to;n&&n.classList.remove('lit');lis[i].classList.replace('now','done');
+      $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> elapsed · ${tabs.size} windows open`;if(k>=1||fast)break;await frame()}
+    sim=to;ns.forEach(n=>n.classList.remove('lit'));lis[i].classList.replace('now','done');
   }
-  $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> by hand · ${tabs.size} tabs · every figure retyped twice`;
-  manualSec=sim;renderCmp();log(`Manual process: about ${Math.round(sim/60)} min across ${tabs.size} tabs`);
+  $('#stat').innerHTML=`<span class="clock">${clock(sim)}</span> by hand · ${tabs.size} windows · every figure retyped twice`;
+  manualSec=sim;renderCmp();log(`Manual process: about ${Math.round(sim/60)} min across ${tabs.size} windows`);
 }
 function renderCmp(){
   const max=Math.max(manualSec,deskSec,1),w=s=>s?Math.max(1.5,s/max*100):0;
   const row=(name,s,cls)=>`<span>${name}</span><div class="bar2 ${cls}"><i style="width:${w(s)}%"></i></div><b>${s?(cls?s.toFixed(1)+' s':clock(s)):'—'}</b>`;
   $('#cmp').innerHTML=row('Manual',manualSec,'')+row('Draw Desk',deskSec,'d')+
-    `<p>${manualSec&&deskSec?`<strong>${Math.round(manualSec/deskSec)}× faster</strong>, and every figure is traced to its source. Manual times are estimates.`:`Run ${manualSec?'Generate email in Draw Desk':'the manual process'} to compare.`}</p>`;
+    `<p>${manualSec&&deskSec?`<strong>${Math.round(manualSec/deskSec)}× faster</strong>, every figure traced to its source. Manual times are estimates.`:`Run ${manualSec?'Generate email in Draw Desk':'the manual process'} to compare.`}</p>`;
 }
 function setMode(m){
   if(busy)return;mode=m;$('#mManual').setAttribute('aria-pressed',m==='manual');$('#mDesk').setAttribute('aria-pressed',m==='desk');
-  document.body.classList.toggle('manual',m==='manual');$('#genEmail').textContent=m==='manual'?'Play manual process':'Generate email';
-  if(!mailWin.hidden)closeWin();
+  document.body.classList.toggle('manual',m==='manual');$('#genEmail').textContent=m==='manual'?'Play manual':'Generate email';
+  if(!mailWin.hidden)closeW(mailWin);
 }
 $('#mManual').onclick=()=>setMode('manual');$('#mDesk').onclick=()=>setMode('desk');
 
@@ -485,17 +570,17 @@ $('#pull').onclick=()=>run(pull);
 $('#genEmail').onclick=()=>run(()=>mode==='manual'?runManual():generate('email'));
 $('#genNote').onclick=()=>run(()=>generate('note'));
 $('#skip').onclick=()=>{fast=true};
-$('#close').onclick=()=>{if(busy)fast=true;closeWin()};
+$('#close').onclick=()=>{if(busy)fast=true;closeW(mailWin)};
 $('#copy').onclick=async e=>{
   const head=$('#rowSubj').hidden?`${$('#to').textContent}\n\n`:`To: ${$('#to').textContent}\nSubject: ${$('#subj').textContent}\n\n`;
   try{await navigator.clipboard.writeText(head+$('#body').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Copy blocked'}};
 
 // raw payloads
 const sheet=$('#sheet');
-for(const[k,n]of Object.entries(nodeEl))n.addEventListener('click',()=>{const s=SRC[k];$('#shTitle').textContent=s.name;$('#shEp').textContent=s.ep+'  →  200 OK';$('#shPre').textContent=JSON.stringify(s.data,null,2);sheet.hidden=false;$('#shClose').focus()});
+for(const[k,n]of Object.entries(nodeEl))n.addEventListener('click',()=>{const s=SRC[k];$('#shTitle').textContent=s.name+' — response';$('#shEp').textContent=s.ep+'  →  200 OK';$('#shPre').textContent=JSON.stringify(s.data,null,2);sheet.hidden=false;$('#shClose').focus()});
 const closeSheet=()=>{sheet.hidden=true};
 $('#shClose').onclick=closeSheet;sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();startMenu(false)}});
 
 // lineage: hover any figure to light the wires it came through
 let traced=[];
@@ -509,7 +594,7 @@ desk.addEventListener('mouseover',e=>{
 desk.addEventListener('mouseleave',clearTrace);
 
 renderNodes();renderCalc();renderCmp();place();front(app);drawWires();
-log(`Draw request ${borrower.draw_request_id} loaded from 4 systems`);
+log(`Draw request ${borrower.draw_request_id} loaded from 6 systems`);
 }
 </script>
 </body>

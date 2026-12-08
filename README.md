@@ -1,8 +1,8 @@
 # Draw Desk
 
-One window for a construction-loan draw. Four systems (borrower portal, inspection portal, loan data, payment data) feed a draw calculator, and every figure in the generated email or loan note visibly travels from the system it came from.
+One window for a construction-loan draw. Six systems (borrower portal, inspection portal, loan data, payment data, insurance, bank) feed a draw calculator, and every figure in the generated email or loan note visibly travels from the system it came from.
 
-It runs as a faux desktop: the systems sit on the left, wired into the Draw Desk program with dotted right-angle wires. Drag any window by its title bar and the wires re-route. Generated emails and notes pop up in their own window, and the dots swell and light up as each figure moves along a wire. Below 1100px wide the windows stack instead.
+It runs as a late-90s style PC floating in the void of the internet. The six systems sit outside the screen, cabled in with dotted right-angle wires to the Draw Desk window on the desktop. Drag windows by their title bars and the wires re-route. Generated emails and notes pop up in their own window, and the dots swell and glow as each figure moves along a wire. Below 1150px wide the systems sit above and below the screen and the windows stack.
 
 - **Generate email / Generate note** — writes the message one sourced figure at a time.
 - **Pull data** — refills the calc from each system in turn.
